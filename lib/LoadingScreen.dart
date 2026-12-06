@@ -1,14 +1,9 @@
 import 'package:flutter/material.dart';
 
 
-class Loadingscreen extends StatefulWidget {
+class Loadingscreen extends StatelessWidget {
   const Loadingscreen({super.key});
 
-  @override
-  State<Loadingscreen> createState() => _LoadingscreenState();
-}
-
-class _LoadingscreenState extends State<Loadingscreen> {
   @override
   Widget build(BuildContext context) {
     return Container(
