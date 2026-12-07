@@ -6,9 +6,14 @@ import 'question_screen.dart';
 export 'game_settings.dart';
 
 class GameSetupScreen extends StatefulWidget {
-  const GameSetupScreen({super.key, this.onStart});
+  const GameSetupScreen({
+    super.key,
+    this.onStart,
+    this.initialPassAndPlay = false,
+  });
 
   final ValueChanged<GameSettings>? onStart;
+  final bool initialPassAndPlay;
 
   @override
   State<GameSetupScreen> createState() => _GameSetupScreenState();
@@ -24,7 +29,7 @@ class _GameSetupScreenState extends State<GameSetupScreen> {
   String _difficulty = 'Any difficulty';
   int _questionCount = 10;
   int _playerCount = 2;
-  bool _passAndPlay = false;
+  late bool _passAndPlay = widget.initialPassAndPlay;
 
   @override
   void dispose() {

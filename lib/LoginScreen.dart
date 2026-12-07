@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'game_setup_screen.dart';
+import 'home_screen.dart';
 
 class Loginscreen extends StatefulWidget {
   const Loginscreen({super.key});
@@ -134,7 +134,7 @@ class _LoginFormState extends State<LoginForm> {
       //await auth.signIn(_email.text.trim(), _password.text); //TODO: Add an auth function somewhere to check for the values that got entered. probably a firebase database
       if (!mounted) return; // user may have left
       Navigator.of(context).pushReplacement(
-          MaterialPageRoute(builder: (_) => const GameSetupScreen()));
+          MaterialPageRoute(builder: (_) => const HomeScreen()));
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
