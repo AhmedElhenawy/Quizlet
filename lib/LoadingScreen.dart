@@ -13,7 +13,8 @@ class Loadingscreen extends StatelessWidget {
           end: Alignment.bottomCenter
         )
       ),
-      child: TickerMode(enabled: true, child: Image.asset('assets/images/logo.gif')),
+      child: TickerMode(enabled: true, child: Image.asset('assets/images/logo.gif')
+      ),
     );
   }
 }
