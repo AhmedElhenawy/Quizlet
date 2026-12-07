@@ -53,3 +53,5 @@ void setAppTitle(String title, BuildContext context) {
   );
 }
  */
+
+//TODO: found this near package for simple speach to text for flutter, try it out in milestone 2 https://pub.dev/packages/speech_to_text
