@@ -1,18 +1,9 @@
 import 'package:flutter/material.dart';
 
-class GameSettings {
-  const GameSettings({
-    required this.category,
-    required this.difficulty,
-    required this.questionCount,
-    required this.playerNames,
-  });
+import 'game_settings.dart';
+import 'question_screen.dart';
 
-  final String category;
-  final String difficulty;
-  final int questionCount;
-  final List<String> playerNames;
-}
+export 'game_settings.dart';
 
 class GameSetupScreen extends StatefulWidget {
   const GameSetupScreen({super.key, this.onStart});
@@ -71,19 +62,12 @@ class _GameSetupScreenState extends State<GameSetupScreen> {
     final onStart = widget.onStart;
     if (onStart != null) {
       onStart(settings);
-    } else {
-      // The question screen will use these settings once it is added.
-      final mode = _passAndPlay
-          ? '${settings.playerNames.length} players'
-          : 'Solo';
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          SnackBar(
-            content: Text('$mode · ${settings.questionCount} questions ready'),
-          ),
-        );
+      return;
     }
+
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => QuestionScreen(settings: settings)),
+    );
   }
 
   @override
@@ -167,7 +151,6 @@ class _GameSetupScreenState extends State<GameSetupScreen> {
                 color: theme.colorScheme.onPrimaryContainer,
               ),
             ),
-            // Sample categories for the milestone 1 layout.
             _dropdown('Category', _category, [
               'Any category',
               'General Knowledge',
