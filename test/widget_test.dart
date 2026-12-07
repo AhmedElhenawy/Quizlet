@@ -1,30 +1,80 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:quizlet/main.dart';
+import 'package:quizlet/game_setup_screen.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('uses the theme colors and submits the History category', (
+    tester,
+  ) async {
+    final theme = ThemeData(
+      colorScheme: ColorScheme.fromSeed(seedColor: Colors.purple),
+    );
+    GameSettings? submitted;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: theme,
+        home: GameSetupScreen(onStart: (settings) => submitted = settings),
+      ),
+    );
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    final appBar = tester.widget<AppBar>(find.byType(AppBar));
+    expect(appBar.backgroundColor, theme.colorScheme.primary);
+    expect(appBar.foregroundColor, theme.colorScheme.onPrimary);
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    await tester.tap(find.text('Any category'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('History').last);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Start quiz'));
+    await tester.tap(find.text('Start quiz'));
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(submitted?.category, 'History');
+    expect(submitted?.questionCount, 10);
+    expect(submitted?.playerNames, isEmpty);
+  });
+
+  testWidgets('keeps player names after rotation and rejects duplicates', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(412, 900);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+
+    GameSettings? submitted;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: GameSetupScreen(onStart: (settings) => submitted = settings),
+      ),
+    );
+    await tester.ensureVisible(find.text('Pass-and-play'));
+    await tester.tap(find.text('Pass-and-play'));
+    await tester.pumpAndSettle();
+
+    final names = find.byType(TextFormField);
+    await tester.ensureVisible(names.first);
+    await tester.enterText(names.first, 'Nour');
+    await tester.ensureVisible(names.last);
+    await tester.enterText(names.last, 'nour');
+
+    tester.view.physicalSize = const Size(900, 550);
+    await tester.pumpAndSettle();
+    expect(find.text('Nour'), findsOneWidget);
+    expect(find.text('nour'), findsOneWidget);
+
+    final start = find.text('Start quiz');
+    await tester.ensureVisible(start);
+    await tester.tap(start);
+    await tester.pumpAndSettle();
+    expect(find.text('Use a different name'), findsNWidgets(2));
+    expect(submitted, isNull);
+
+    await tester.ensureVisible(names.last);
+    await tester.enterText(names.last, 'Lina');
+    await tester.ensureVisible(start);
+    await tester.tap(start);
+    await tester.pumpAndSettle();
+    expect(submitted?.playerNames, ['Nour', 'Lina']);
+    expect(tester.takeException(), isNull);
   });
 }

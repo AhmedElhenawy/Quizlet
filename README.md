@@ -14,3 +14,8 @@ A few resources to get you started if this is your first Flutter project:
 For help getting started with Flutter development, view the
 [online documentation](https://docs.flutter.dev/), which offers tutorials,
 samples, guidance on mobile development, and a full API reference.
+
+## Question source
+
+Live quiz questions come from the [Open Trivia Database](https://opentdb.com/)
+under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
