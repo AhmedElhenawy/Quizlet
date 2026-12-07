@@ -1,38 +1,39 @@
 import 'package:flutter/material.dart';
 import 'LoadingScreen.dart';
 import 'LoginScreen.dart';
+import 'package:json_theme/json_theme.dart';
+import 'package:flutter/services.dart';
+import 'dart:convert';
 
-void main() {
-  runApp(const MyApp());
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final themeStrL = await rootBundle.loadString('assets/themes/light_theme.json');
+  final themeJsonL = jsonDecode(themeStrL);
+  final lightTheme = ThemeDecoder.decodeThemeData(themeJsonL)!;
+  final themeStrD = await rootBundle.loadString('assets/themes/dark_theme.json');
+  final themeJsonD = jsonDecode(themeStrD);
+  final darkTheme = ThemeDecoder.decodeThemeData(themeJsonD)!;
+
+  runApp(MyApp(darkTheme: darkTheme, lightTheme: lightTheme,));
+
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+  final ThemeData darkTheme;
+  final ThemeData lightTheme;
+  const MyApp({super.key, required this.darkTheme, required this.lightTheme});
 
   // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
+    final Brightness brightness = MediaQuery.of(context).platformBrightness;
+
     return MaterialApp(
       title: 'Flutter Demo',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        // This is the theme of your application.
-        //
-        // TRY THIS: Try running your application with "flutter run". You'll see
-        // the application has a purple toolbar. Then, without quitting the app,
-        // try changing the seedColor in the colorScheme below to Colors.green
-        // and then invoke "hot reload" (save your changes or press the "hot
-        // reload" button in a Flutter-supported IDE, or press "r" if you used
-        // the command line to start the app).
-        //
-        // Notice that the counter didn't reset back to zero; the application
-        // state is not lost during the reload. To reset the state, use hot
-        // restart instead.
-        //
-        // This works for code too, not just values: Most code changes can be
-        // tested with just a hot reload.
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
-      ),
+      theme: lightTheme,
+      darkTheme: darkTheme,
+      themeMode: ThemeMode.system,
       home: const Loginscreen(),
     );
   }

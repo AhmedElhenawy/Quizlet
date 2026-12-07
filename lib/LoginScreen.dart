@@ -130,7 +130,7 @@ class _LoginFormState extends State<LoginForm> {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _loading = true);
     try {
-      //await auth.signIn(_email.text.trim(), _password.text);
+      //await auth.signIn(_email.text.trim(), _password.text); //TODO: Add an auth function somewhere to check for the values that got entered. probably a firebase database
       if (!mounted) return; // user may have left
       Navigator.of(context).pushReplacement(
           MaterialPageRoute(builder: (_) => const Placeholder())); //TODO: don't forget to put something to go to here later
