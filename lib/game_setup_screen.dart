@@ -90,7 +90,11 @@ class _GameSetupScreenState extends State<GameSetupScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Game Setup')),
+      appBar: AppBar(
+        title: const Text('Game Setup'),
+        backgroundColor: theme.colorScheme.primary,
+        foregroundColor: theme.colorScheme.onPrimary,
+      ),
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
@@ -150,20 +154,26 @@ class _GameSetupScreenState extends State<GameSetupScreen> {
 
   Widget _buildQuizOptions(ThemeData theme) {
     return Card(
-      color: theme.colorScheme.surfaceContainerLow,
+      color: theme.colorScheme.primaryContainer,
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 12,
           children: [
-            Text('Questions', style: theme.textTheme.titleMedium),
+            Text(
+              'Questions',
+              style: theme.textTheme.titleMedium?.copyWith(
+                color: theme.colorScheme.onPrimaryContainer,
+              ),
+            ),
             // Sample categories for the milestone 1 layout.
             _dropdown('Category', _category, [
               'Any category',
               'General Knowledge',
               'Science',
               'Geography',
+              'History',
             ], (value) => _category = value),
             _dropdown('Difficulty', _difficulty, [
               'Any difficulty',

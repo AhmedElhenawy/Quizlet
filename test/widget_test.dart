@@ -3,24 +3,32 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:quizlet/game_setup_screen.dart';
 
 void main() {
-  testWidgets('starts a solo quiz with the selected question settings', (
+  testWidgets('uses the theme colors and submits the History category', (
     tester,
   ) async {
+    final theme = ThemeData(
+      colorScheme: ColorScheme.fromSeed(seedColor: Colors.purple),
+    );
     GameSettings? submitted;
     await tester.pumpWidget(
       MaterialApp(
+        theme: theme,
         home: GameSetupScreen(onStart: (settings) => submitted = settings),
       ),
     );
 
+    final appBar = tester.widget<AppBar>(find.byType(AppBar));
+    expect(appBar.backgroundColor, theme.colorScheme.primary);
+    expect(appBar.foregroundColor, theme.colorScheme.onPrimary);
+
     await tester.tap(find.text('Any category'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Science').last);
+    await tester.tap(find.text('History').last);
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Start quiz'));
     await tester.tap(find.text('Start quiz'));
 
-    expect(submitted?.category, 'Science');
+    expect(submitted?.category, 'History');
     expect(submitted?.questionCount, 10);
     expect(submitted?.playerNames, isEmpty);
   });
