@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import 'game_settings.dart';
+import 'results_screen.dart';
 import 'sample_questions.dart';
 import 'trivia_api.dart';
 import 'trivia_question.dart';
@@ -325,6 +326,14 @@ class _QuestionScreenState extends State<QuestionScreen> {
       Text('Round complete', style: theme.textTheme.headlineSmall),
       for (var index = 0; index < _players.length; index++)
         Text('${_players[index]} · ${_scores[index]} points'),
+      OutlinedButton(
+        onPressed: () {
+          Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const ResultsScreen()),
+          );
+        },
+        child: const Text('Preview Results & Review'),
+      ),
       FilledButton(
         onPressed: () => Navigator.of(context).pop(),
         child: const Text('Back to Game Setup'),
