@@ -33,7 +33,9 @@ class Loadingscreen extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               spacing: 26,
               children: [
-                AppBrand(size: wide ? 144 : 116),
+                //this switches us from the nimated gif logo to another more simple logo (reminds me of firefox getting modernized, and while i do prefer the ugly one
+                //we will go with this for now and discuss it later as there are other important pages in this pull request atm
+                AppBrand(size: wide ? 144 : 116), 
                 SizedBox(
                   width: 116,
                   child: TweenAnimationBuilder<double>(
