@@ -1,5 +1,8 @@
 {
-  "applyElevationOverlayColor": true,
+  "appBarTheme": {
+    "backgroundColor": "#ff422973"
+  },
+  "applyElevationOverlayColor": false,
   "brightness": "dark",
   "buttonTheme": {
     "alignedDropdown": false,
@@ -12,7 +15,7 @@
       "onError": "#ff690005",
       "onErrorContainer": "#ffffdad6",
       "onInverseSurface": "#ff322f35",
-      "onPrimaryFixed": "#ff230f46",
+      "onPrimaryFixed": "#ff38265c",
       "onPrimary": "#ff38265c",
       "onPrimaryContainer": "#ffebddff",
       "onPrimaryFixedVariant": "#ff4f3d74",
@@ -105,7 +108,7 @@
     "onError": "#ff690005",
     "onErrorContainer": "#ffffdad6",
     "onInverseSurface": "#ff322f35",
-    "onPrimaryFixed": "#ff230f46",
+    "onPrimaryFixed": "#ff38265c",
     "onPrimary": "#ff38265c",
     "onPrimaryContainer": "#ffebddff",
     "onPrimaryFixedVariant": "#ff4f3d74",
@@ -175,168 +178,108 @@
       "decoration": "none",
       "decorationColor": "#ffe7e0e8",
       "fontFamily": "Segoe UI",
-      "fontSize": 16,
-      "fontWeight": "w400",
-      "inherit": false,
-      "letterSpacing": 0.5,
-      "textBaseline": "alphabetic"
+      "inherit": true
     },
     "bodyMedium": {
       "color": "#ffe7e0e8",
       "decoration": "none",
       "decorationColor": "#ffe7e0e8",
       "fontFamily": "Segoe UI",
-      "fontSize": 14,
-      "fontWeight": "w400",
-      "inherit": false,
-      "letterSpacing": 0.25,
-      "textBaseline": "alphabetic"
+      "inherit": true
     },
     "bodySmall": {
       "color": "#ffe7e0e8",
       "decoration": "none",
       "decorationColor": "#ffe7e0e8",
       "fontFamily": "Segoe UI",
-      "fontSize": 12,
-      "fontWeight": "w400",
-      "inherit": false,
-      "letterSpacing": 0.4,
-      "textBaseline": "alphabetic"
+      "inherit": true
     },
     "displayLarge": {
       "color": "#ffe7e0e8",
       "decoration": "none",
       "decorationColor": "#ffe7e0e8",
       "fontFamily": "Segoe UI",
-      "fontSize": 96,
-      "fontWeight": "w300",
-      "inherit": false,
-      "letterSpacing": -1.5,
-      "textBaseline": "alphabetic"
+      "inherit": true
     },
     "displayMedium": {
       "color": "#ffe7e0e8",
       "decoration": "none",
       "decorationColor": "#ffe7e0e8",
       "fontFamily": "Segoe UI",
-      "fontSize": 60,
-      "fontWeight": "w300",
-      "inherit": false,
-      "letterSpacing": -0.5,
-      "textBaseline": "alphabetic"
+      "inherit": true
     },
     "displaySmall": {
       "color": "#ffe7e0e8",
       "decoration": "none",
       "decorationColor": "#ffe7e0e8",
       "fontFamily": "Segoe UI",
-      "fontSize": 48,
-      "fontWeight": "w400",
-      "inherit": false,
-      "letterSpacing": 0,
-      "textBaseline": "alphabetic"
+      "inherit": true
     },
     "headlineLarge": {
       "color": "#ffe7e0e8",
       "decoration": "none",
       "decorationColor": "#ffe7e0e8",
       "fontFamily": "Segoe UI",
-      "fontSize": 40,
-      "fontWeight": "w400",
-      "inherit": false,
-      "letterSpacing": 0.25,
-      "textBaseline": "alphabetic"
+      "inherit": true
     },
     "headlineMedium": {
       "color": "#ffe7e0e8",
       "decoration": "none",
       "decorationColor": "#ffe7e0e8",
       "fontFamily": "Segoe UI",
-      "fontSize": 34,
-      "fontWeight": "w400",
-      "inherit": false,
-      "letterSpacing": 0.25,
-      "textBaseline": "alphabetic"
+      "inherit": true
     },
     "headlineSmall": {
       "color": "#ffe7e0e8",
       "decoration": "none",
       "decorationColor": "#ffe7e0e8",
       "fontFamily": "Segoe UI",
-      "fontSize": 24,
-      "fontWeight": "w400",
-      "inherit": false,
-      "letterSpacing": 0,
-      "textBaseline": "alphabetic"
+      "inherit": true
     },
     "labelLarge": {
       "color": "#ffe7e0e8",
       "decoration": "none",
       "decorationColor": "#ffe7e0e8",
       "fontFamily": "Segoe UI",
-      "fontSize": 14,
-      "fontWeight": "w500",
-      "inherit": false,
-      "letterSpacing": 1.25,
-      "textBaseline": "alphabetic"
+      "inherit": true
     },
     "labelMedium": {
       "color": "#ffe7e0e8",
       "decoration": "none",
       "decorationColor": "#ffe7e0e8",
       "fontFamily": "Segoe UI",
-      "fontSize": 11,
-      "fontWeight": "w400",
-      "inherit": false,
-      "letterSpacing": 1.5,
-      "textBaseline": "alphabetic"
+      "inherit": true
     },
     "labelSmall": {
       "color": "#ffe7e0e8",
       "decoration": "none",
       "decorationColor": "#ffe7e0e8",
       "fontFamily": "Segoe UI",
-      "fontSize": 10,
-      "fontWeight": "w400",
-      "inherit": false,
-      "letterSpacing": 1.5,
-      "textBaseline": "alphabetic"
+      "inherit": true
     },
     "titleLarge": {
       "color": "#ffe7e0e8",
       "decoration": "none",
       "decorationColor": "#ffe7e0e8",
       "fontFamily": "Segoe UI",
-      "fontSize": 20,
-      "fontWeight": "w500",
-      "inherit": false,
-      "letterSpacing": 0.15,
-      "textBaseline": "alphabetic"
+      "inherit": true
     },
     "titleMedium": {
       "color": "#ffe7e0e8",
       "decoration": "none",
       "decorationColor": "#ffe7e0e8",
       "fontFamily": "Segoe UI",
-      "fontSize": 16,
-      "fontWeight": "w400",
-      "inherit": false,
-      "letterSpacing": 0.15,
-      "textBaseline": "alphabetic"
+      "inherit": true
     },
     "titleSmall": {
       "color": "#ffe7e0e8",
       "decoration": "none",
       "decorationColor": "#ffe7e0e8",
       "fontFamily": "Segoe UI",
-      "fontSize": 14,
-      "fontWeight": "w500",
-      "inherit": false,
-      "letterSpacing": 0.1,
-      "textBaseline": "alphabetic"
+      "inherit": true
     }
   },
-  "scaffoldBackgroundColor": "#ff151218",
+  "scaffoldBackgroundColor": "#ff261d31",
   "secondaryHeaderColor": "#ff616161",
   "shadowColor": "#ff000000",
   "splashColor": "#40cccccc",
@@ -346,7 +289,10 @@
       "color": "#ffe7e0e8",
       "decoration": "none",
       "decorationColor": "#ffe7e0e8",
-      "fontFamily": "Segoe UI",
+      "fontFamily": "Roboto_regular",
+      "fontFamilyFallback": [
+        "Roboto"
+      ],
       "fontSize": 16,
       "fontWeight": "w400",
       "inherit": false,
@@ -357,7 +303,10 @@
       "color": "#ffe7e0e8",
       "decoration": "none",
       "decorationColor": "#ffe7e0e8",
-      "fontFamily": "Segoe UI",
+      "fontFamily": "Roboto_regular",
+      "fontFamilyFallback": [
+        "Roboto"
+      ],
       "fontSize": 14,
       "fontWeight": "w400",
       "inherit": false,
@@ -368,7 +317,10 @@
       "color": "#ffe7e0e8",
       "decoration": "none",
       "decorationColor": "#ffe7e0e8",
-      "fontFamily": "Segoe UI",
+      "fontFamily": "Roboto_regular",
+      "fontFamilyFallback": [
+        "Roboto"
+      ],
       "fontSize": 12,
       "fontWeight": "w400",
       "inherit": false,
@@ -379,7 +331,10 @@
       "color": "#ffe7e0e8",
       "decoration": "none",
       "decorationColor": "#ffe7e0e8",
-      "fontFamily": "Segoe UI",
+      "fontFamily": "Roboto_300",
+      "fontFamilyFallback": [
+        "Roboto"
+      ],
       "fontSize": 96,
       "fontWeight": "w300",
       "inherit": false,
@@ -390,7 +345,10 @@
       "color": "#ffe7e0e8",
       "decoration": "none",
       "decorationColor": "#ffe7e0e8",
-      "fontFamily": "Segoe UI",
+      "fontFamily": "Roboto_300",
+      "fontFamilyFallback": [
+        "Roboto"
+      ],
       "fontSize": 60,
       "fontWeight": "w300",
       "inherit": false,
@@ -401,7 +359,10 @@
       "color": "#ffe7e0e8",
       "decoration": "none",
       "decorationColor": "#ffe7e0e8",
-      "fontFamily": "Segoe UI",
+      "fontFamily": "Roboto_regular",
+      "fontFamilyFallback": [
+        "Roboto"
+      ],
       "fontSize": 48,
       "fontWeight": "w400",
       "inherit": false,
@@ -412,7 +373,10 @@
       "color": "#ffe7e0e8",
       "decoration": "none",
       "decorationColor": "#ffe7e0e8",
-      "fontFamily": "Segoe UI",
+      "fontFamily": "Roboto_regular",
+      "fontFamilyFallback": [
+        "Roboto"
+      ],
       "fontSize": 40,
       "fontWeight": "w400",
       "inherit": false,
@@ -423,7 +387,10 @@
       "color": "#ffe7e0e8",
       "decoration": "none",
       "decorationColor": "#ffe7e0e8",
-      "fontFamily": "Segoe UI",
+      "fontFamily": "Roboto_regular",
+      "fontFamilyFallback": [
+        "Roboto"
+      ],
       "fontSize": 34,
       "fontWeight": "w400",
       "inherit": false,
@@ -434,7 +401,10 @@
       "color": "#ffe7e0e8",
       "decoration": "none",
       "decorationColor": "#ffe7e0e8",
-      "fontFamily": "Segoe UI",
+      "fontFamily": "Roboto_regular",
+      "fontFamilyFallback": [
+        "Roboto"
+      ],
       "fontSize": 24,
       "fontWeight": "w400",
       "inherit": false,
@@ -445,7 +415,10 @@
       "color": "#ffe7e0e8",
       "decoration": "none",
       "decorationColor": "#ffe7e0e8",
-      "fontFamily": "Segoe UI",
+      "fontFamily": "Roboto_500",
+      "fontFamilyFallback": [
+        "Roboto"
+      ],
       "fontSize": 14,
       "fontWeight": "w500",
       "inherit": false,
@@ -456,7 +429,10 @@
       "color": "#ffe7e0e8",
       "decoration": "none",
       "decorationColor": "#ffe7e0e8",
-      "fontFamily": "Segoe UI",
+      "fontFamily": "Roboto_regular",
+      "fontFamilyFallback": [
+        "Roboto"
+      ],
       "fontSize": 11,
       "fontWeight": "w400",
       "inherit": false,
@@ -467,7 +443,10 @@
       "color": "#ffe7e0e8",
       "decoration": "none",
       "decorationColor": "#ffe7e0e8",
-      "fontFamily": "Segoe UI",
+      "fontFamily": "Roboto_regular",
+      "fontFamilyFallback": [
+        "Roboto"
+      ],
       "fontSize": 10,
       "fontWeight": "w400",
       "inherit": false,
@@ -478,7 +457,10 @@
       "color": "#ffe7e0e8",
       "decoration": "none",
       "decorationColor": "#ffe7e0e8",
-      "fontFamily": "Segoe UI",
+      "fontFamily": "Roboto_500",
+      "fontFamilyFallback": [
+        "Roboto"
+      ],
       "fontSize": 20,
       "fontWeight": "w500",
       "inherit": false,
@@ -489,7 +471,10 @@
       "color": "#ffe7e0e8",
       "decoration": "none",
       "decorationColor": "#ffe7e0e8",
-      "fontFamily": "Segoe UI",
+      "fontFamily": "Roboto_regular",
+      "fontFamilyFallback": [
+        "Roboto"
+      ],
       "fontSize": 16,
       "fontWeight": "w400",
       "inherit": false,
@@ -500,7 +485,10 @@
       "color": "#ffe7e0e8",
       "decoration": "none",
       "decorationColor": "#ffe7e0e8",
-      "fontFamily": "Segoe UI",
+      "fontFamily": "Roboto_500",
+      "fontFamilyFallback": [
+        "Roboto"
+      ],
       "fontSize": 14,
       "fontWeight": "w500",
       "inherit": false,

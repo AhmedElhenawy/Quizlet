@@ -150,8 +150,6 @@ class _QuestionScreenState extends State<QuestionScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Question'),
-        backgroundColor: colors.primary,
-        foregroundColor: colors.onPrimary,
       ),
       body: SafeArea(
         child: LayoutBuilder(

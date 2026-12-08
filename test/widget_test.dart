@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quizlet/game_setup_screen.dart';
+import 'package:quizlet/LoadingScreen.dart';
 
 void main() {
   testWidgets('uses the theme colors and submits the History category', (
@@ -76,5 +77,23 @@ void main() {
     await tester.pumpAndSettle();
     expect(submitted?.playerNames, ['Nour', 'Lina']);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('loading screen and login submit test', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Loadingscreen(),
+      ),
+    );
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextFormField).first, 'user@example.com');
+    await tester.enterText(find.byType(TextFormField).last, 'password123');
+
+    await tester.tap(find.text('Sign in'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Choose your round'), findsOneWidget);
   });
 }

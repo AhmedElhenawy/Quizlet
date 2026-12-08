@@ -37,13 +37,14 @@ class Login extends StatelessWidget {
         bool useWideLayout = constraints.maxWidth > wideLayoutBreakpoint;
 
         return Container(
-          decoration: BoxDecoration(
+/*          decoration: BoxDecoration(
               gradient: LinearGradient(colors: [Color.fromARGB(
                   255, 5, 75, 207),Colors.deepPurpleAccent],
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter
               )
-          ),
+          ),*/
+        color: Color.fromARGB(128, 5, 75, 207),
           padding: const EdgeInsets.all(16),
           child: useWideLayout
               ? _buildWideLayout(constraints)
@@ -84,12 +85,21 @@ Container(
 
   // A narrow layout, typically for phones in portrait mode.
   Widget _buildNarrowLayout(BoxConstraints constraints) {
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.spaceAround,
-      children: [
-        Image.asset("assets/images/logo.gif"),
-        Expanded(child: LoginForm())
-      ],
+    return Container(
+      decoration: BoxDecoration(
+          gradient: LinearGradient(colors: [Color.fromARGB(
+              255, 5, 75, 207),Colors.deepPurpleAccent],
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter
+          )
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        children: [
+          Image.asset("assets/images/logo.gif"),
+          Expanded(child: LoginForm())
+        ],
+      ),
     );
   }
 }
@@ -126,12 +136,13 @@ class _LoginFormState extends State<LoginForm> {
   void _update() => setState(() => _canSubmit =
       _email.text.isNotEmpty && _password.text.isNotEmpty);
 
-
+  //TODO: Add an auth function somewhere to check for the values that got entered. probably a firebase database
+  /*
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _loading = true);
     try {
-      //await auth.signIn(_email.text.trim(), _password.text); //TODO: Add an auth function somewhere to check for the values that got entered. probably a firebase database
+      //await auth.signIn(_email.text.trim(), _password.text);
       if (!mounted) return; // user may have left
       Navigator.of(context).pushReplacement(
           MaterialPageRoute(builder: (_) => const GameSetupScreen()));
@@ -142,6 +153,13 @@ class _LoginFormState extends State<LoginForm> {
     } finally {
       if (mounted) setState(() => _loading = false);
     }
+  }
+   */
+  Future<void> _submit() async {
+    if (_formKey.currentState != null && !_formKey.currentState!.validate()) return;
+    if (!mounted) return;
+    Navigator.of(context).pushReplacement(
+        MaterialPageRoute(builder: (_) => const GameSetupScreen()));
   }
 
   @override

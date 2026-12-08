@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-
+import 'profilePage.dart';
 import 'game_settings.dart';
 import 'question_screen.dart';
 
@@ -76,8 +76,14 @@ class _GameSetupScreenState extends State<GameSetupScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Game Setup'),
-        backgroundColor: theme.colorScheme.primary,
-        foregroundColor: theme.colorScheme.onPrimary,
+        actions: [
+          IconButton(onPressed: (){
+            Navigator.of(context).pushReplacement(
+                MaterialPageRoute(builder: (_) => const profilePage()));
+          },
+              tooltip: 'Profile',
+              icon: const Icon(Icons.account_circle))
+        ],
       ),
       body: SafeArea(
         child: LayoutBuilder(
