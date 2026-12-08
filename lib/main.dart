@@ -26,7 +26,6 @@ class MyApp extends StatelessWidget {
   // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
-    final Brightness brightness = MediaQuery.of(context).platformBrightness;
 
     return MaterialApp(
       title: 'Flutter Demo',
@@ -34,6 +33,7 @@ class MyApp extends StatelessWidget {
       theme: lightTheme,
       darkTheme: darkTheme,
       themeMode: ThemeMode.system,
+      //themeMode: ThemeMode.light,
       home: const Loadingscreen(),
     );
   }

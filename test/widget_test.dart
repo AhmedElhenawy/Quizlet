@@ -5,8 +5,8 @@ import 'package:quizlet/LoadingScreen.dart';
 
 void main() {
   testWidgets('uses the theme colors and submits the History category', (
-    tester,
-  ) async {
+      tester,
+      ) async {
     final theme = ThemeData(
       colorScheme: ColorScheme.fromSeed(seedColor: Colors.purple),
     );
@@ -34,8 +34,8 @@ void main() {
   });
 
   testWidgets('keeps player names after rotation and rejects duplicates', (
-    tester,
-  ) async {
+      tester,
+      ) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(412, 900);
     addTearDown(tester.view.resetDevicePixelRatio);

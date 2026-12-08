@@ -322,7 +322,7 @@ class _profilePageState extends State<profilePage> {
                         ? Colors.grey.shade400
                         : item.rank == 3
                             ? Colors.brown.shade300
-                            : colorScheme.onSurfaceVariant;
+                            : Colors.white54;
 
                 return Container(
                   color: item.isCurrentUser
@@ -336,7 +336,7 @@ class _profilePageState extends State<profilePage> {
                       child: Text(
                         '${item.rank}',
                         style: TextStyle(
-                          color: isTop3 ? Colors.black : colorScheme.onSurface,
+                          color: Colors.black,
                           fontWeight: FontWeight.bold,
                           fontSize: 12,
                         ),
