@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'game_setup_screen.dart';
+import 'home_screen.dart';
 
 class Loginscreen extends StatefulWidget {
   const Loginscreen({super.key});
@@ -159,7 +159,7 @@ class _LoginFormState extends State<LoginForm> {
     if (_formKey.currentState != null && !_formKey.currentState!.validate()) return;
     if (!mounted) return;
     Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (_) => const GameSetupScreen()));
+        MaterialPageRoute(builder: (_) => const HomeScreen()));
   }
 
   @override

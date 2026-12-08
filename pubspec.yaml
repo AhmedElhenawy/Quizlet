@@ -66,6 +66,7 @@ flutter:
 
   assets:
     - assets/images/logo.gif
+    - assets/images/quizlet_logo.png
     - assets/themes/dark_theme.json
     - assets/themes/light_theme.json
 

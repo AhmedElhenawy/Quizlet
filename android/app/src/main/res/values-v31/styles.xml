@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="LaunchTheme" parent="LaunchThemeBase">
+        <!-- Flutter draws the logo and title together on its first screen. -->
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/empty_splash_icon</item>
+    </style>
+</resources>

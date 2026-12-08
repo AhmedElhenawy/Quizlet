@@ -1,48 +1,62 @@
 import 'package:flutter/material.dart';
-import 'LoginScreen.dart';
 
-class Loadingscreen extends StatefulWidget {
+import 'LoginScreen.dart';
+import 'app_brand.dart';
+
+class Loadingscreen extends StatelessWidget {
   const Loadingscreen({super.key});
 
-  @override
-  State<Loadingscreen> createState() => _LoadingscreenState();
-}
-
-class _LoadingscreenState extends State<Loadingscreen> {
-  @override
-  void initState() {
-    super.initState();
-    _navigateToLogin();
-  }
-
-  Future<void> _navigateToLogin() async {
-    await Future.delayed(const Duration(seconds: 2));
-    if (!mounted) return;
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(builder: (_) => const Loginscreen()),
+  void _openLogin(BuildContext context) {
+    if (!context.mounted) return;
+    Navigator.of(context).pushReplacement(
+      PageRouteBuilder<void>(
+        pageBuilder: (_, _, _) => const Loginscreen(),
+        transitionDuration: const Duration(milliseconds: 220),
+        transitionsBuilder: (_, animation, _, child) =>
+            FadeTransition(opacity: animation, child: child),
+      ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          colors: [Colors.blueAccent, Colors.deepPurpleAccent],
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
+    final theme = Theme.of(context);
+    final wide = MediaQuery.sizeOf(context).width >= 600;
+
+    return Scaffold(
+      backgroundColor: theme.colorScheme.surface,
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 26,
+              children: [
+                //this switches us from the nimated gif logo to another more simple logo (reminds me of firefox getting modernized, and while i do prefer the ugly one
+                //we will go with this for now and discuss it later as there are other important pages in this pull request atm
+                AppBrand(size: wide ? 144 : 116), 
+                SizedBox(
+                  width: 116,
+                  child: TweenAnimationBuilder<double>(
+                    tween: Tween(begin: 0, end: 1),
+                    duration: const Duration(milliseconds: 1400),
+                    onEnd: () => _openLogin(context),
+                    builder: (_, progress, _) => LinearProgressIndicator(
+                      value: progress,
+                      minHeight: 5,
+                      color: theme.colorScheme.primary,
+                      backgroundColor: theme.colorScheme.primaryContainer,
+                      borderRadius: BorderRadius.circular(4),
+                      semanticsLabel: 'Loading Quizlet',
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
-      ),
-      child: Column(
-        spacing: 16,
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          TickerMode(enabled: true, child: Image.asset('assets/images/logo.gif')),
-          const CircularProgressIndicator(),
-        ],
       ),
     );
   }
 }
-//TickerMode(enabled: true, child: Image.asset('assets/images/logo.gif'))
