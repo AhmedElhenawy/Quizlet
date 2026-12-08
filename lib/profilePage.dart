@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'game_setup_screen.dart';
 
 class profilePage extends StatefulWidget {
   const profilePage({super.key});
@@ -32,15 +31,6 @@ class _profilePageState extends State<profilePage> {
     return Scaffold(
       appBar: AppBar(
         title: const Text("Profile Info"),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          tooltip: 'Back to Game Setup',
-          onPressed: () {
-            Navigator.of(context).pushReplacement(
-              MaterialPageRoute(builder: (_) => const GameSetupScreen()),
-            );
-          },
-        ),
         actions: [
           IconButton(
             icon: const Icon(Icons.settings),

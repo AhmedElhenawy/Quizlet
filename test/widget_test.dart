@@ -93,6 +93,10 @@ void main() {
     await tester.tap(find.text('Sign in'));
     await tester.pumpAndSettle();
 
+    expect(find.text('Home'), findsOneWidget);
+    await tester.tap(find.text('Solo'));
+    await tester.pumpAndSettle();
+
     expect(find.text('Choose your round'), findsOneWidget);
   });
 }
