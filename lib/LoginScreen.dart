@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:animate_gradient/animate_gradient.dart';
 
 import 'home_screen.dart';
 
@@ -36,20 +37,10 @@ class Login extends StatelessWidget {
 
         bool useWideLayout = constraints.maxWidth > wideLayoutBreakpoint;
 
-        return Container(
-/*          decoration: BoxDecoration(
-              gradient: LinearGradient(colors: [Color.fromARGB(
-                  255, 5, 75, 207),Colors.deepPurpleAccent],
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter
-              )
-          ),*/
-        color: Color.fromARGB(128, 5, 75, 207),
-          padding: const EdgeInsets.all(16),
-          child: useWideLayout
+        return useWideLayout
               ? _buildWideLayout(constraints)
-              : _buildNarrowLayout(constraints),
-        );
+              : _buildNarrowLayout(constraints)
+        ;
       },
     );
   }
@@ -65,34 +56,69 @@ Container(
  */
   // A wide layout, typically for tablets or landscape mode.
   Widget _buildWideLayout(BoxConstraints constraints) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceAround,
-      children: [
-         Image.asset("assets/images/logo.gif"),
-        Expanded(
-          child: Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(colors: [Color.fromARGB(
-                    255, 5, 75, 207),Colors.deepPurple],
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter)
-              ),
-              child: LoginForm()),
-        )
+    return AnimateGradient(
+      primaryBeginGeometry: const AlignmentDirectional(0, 1),
+      primaryEndGeometry: const AlignmentDirectional(0, 2),
+      secondaryBeginGeometry: const AlignmentDirectional(2, 0),
+      secondaryEndGeometry: const AlignmentDirectional(0, -0.8),
+      textDirectionForGeometry: TextDirection.rtl,
+      primaryColors: const [
+        Color.fromARGB(
+            255, 5, 75, 207),
+        Colors.pinkAccent,
+        Colors.deepPurple,
+        Colors.deepPurpleAccent
       ],
+      secondaryColors: const [
+        Colors.white,
+        Colors.blueAccent,
+        Colors.blue,
+        Colors.deepPurple,
+      ],
+      child: Padding(
+        padding: const EdgeInsets.all(64.0),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceAround,
+          children: [
+             Image.asset("assets/images/logo.gif"),
+            Expanded(
+              child: Container(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(colors: [
+                      Colors.deepPurple,
+                      Color.fromARGB(
+                        255, 5, 75, 207),
+                      Colors.deepPurple,],
+
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight)
+                  ),
+                  child: LoginForm()),
+            )
+          ],
+        ),
+      ),
     );
   }
 
   // A narrow layout, typically for phones in portrait mode.
   Widget _buildNarrowLayout(BoxConstraints constraints) {
-    return Container(
-      decoration: BoxDecoration(
-          gradient: LinearGradient(colors: [Color.fromARGB(
-              255, 5, 75, 207),Colors.deepPurpleAccent],
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter
-          )
-      ),
+    return AnimateGradient(
+      primaryBeginGeometry: const AlignmentDirectional(0, 1),
+      primaryEndGeometry: const AlignmentDirectional(0, 2),
+      secondaryBeginGeometry: const AlignmentDirectional(2, 0),
+      secondaryEndGeometry: const AlignmentDirectional(0, -0.8),
+      textDirectionForGeometry: TextDirection.rtl,
+      primaryColors: const [
+        Colors.pink,
+        Colors.pinkAccent,
+        Colors.white,
+      ],
+      secondaryColors: const [
+        Colors.white,
+        Colors.blueAccent,
+        Colors.blue,
+      ],
       child: Column(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
@@ -102,6 +128,8 @@ Container(
       ),
     );
   }
+
+
 }
 
 

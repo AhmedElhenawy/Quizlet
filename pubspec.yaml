@@ -36,6 +36,7 @@ dependencies:
   cupertino_icons: ^1.0.8
   json_theme: ^9.0.3
   dio: ^5.11.1
+  animate_gradient: ^0.0.4
 
 dev_dependencies:
   flutter_test:
