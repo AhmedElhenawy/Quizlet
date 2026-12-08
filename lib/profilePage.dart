@@ -9,16 +9,16 @@ class profilePage extends StatefulWidget {
 
 class _profilePageState extends State<profilePage> {
   final List<_LeaderboardItem> _leaderboard = const [
-    _LeaderboardItem(rank: 1, name: "Alex Morgan (You)", score: "2,450 pts", isCurrentUser: true),
-    _LeaderboardItem(rank: 2, name: "Sarah Connor", score: "2,310 pts"),
-    _LeaderboardItem(rank: 3, name: "John Doe", score: "2,180 pts"),
-    _LeaderboardItem(rank: 4, name: "Emily Watson", score: "1,950 pts"),
-    _LeaderboardItem(rank: 5, name: "Michael Scott", score: "1,820 pts"),
-    _LeaderboardItem(rank: 6, name: "Dwight Schrute", score: "1,740 pts"),
-    _LeaderboardItem(rank: 7, name: "Pam Beesly", score: "1,690 pts"),
-    _LeaderboardItem(rank: 8, name: "Jim Halpert", score: "1,550 pts"),
-    _LeaderboardItem(rank: 9, name: "Ryan Howard", score: "1,420 pts"),
-    _LeaderboardItem(rank: 10, name: "Stanley Hudson", score: "1,380 pts"),
+    _LeaderboardItem(rank: 1, name: "Mazen Ahmed (You)", score: "2,450 pts", isCurrentUser: true),
+    _LeaderboardItem(rank: 2, name: "Ahmed Mohamed", score: "2,310 pts"),
+    _LeaderboardItem(rank: 3, name: "Mostafa Khaled", score: "2,180 pts"),
+    _LeaderboardItem(rank: 4, name: "Mohamad Ahmed", score: "1,950 pts"),
+    _LeaderboardItem(rank: 5, name: "Sara Hasan", score: "1,820 pts"),
+    _LeaderboardItem(rank: 6, name: "Alaa Talaat", score: "1,740 pts"),
+    _LeaderboardItem(rank: 7, name: "Omar Ahmed", score: "1,690 pts"),
+    _LeaderboardItem(rank: 8, name: "Yassen Basel", score: "1,550 pts"),
+    _LeaderboardItem(rank: 9, name: "Khaled Alaa", score: "1,420 pts"),
+    _LeaderboardItem(rank: 10, name: "Ahmed Ali", score: "1,380 pts"),
   ];
 
   final List<String> _weekDays = const ["M", "T", "W", "T", "F", "S", "S"];
@@ -97,7 +97,7 @@ class _profilePageState extends State<profilePage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    "Alex Morgan",
+                    "Mazen Ahmed",
                     style: theme.textTheme.titleLarge?.copyWith(
                       fontWeight: FontWeight.bold,
                       color: colorScheme.onPrimaryContainer,
@@ -105,7 +105,7 @@ class _profilePageState extends State<profilePage> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    "alex.morgan@example.com",
+                    "Mazen.Ahmed@example.com",
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: colorScheme.onPrimaryContainer.withValues(alpha: 0.8),
                     ),
