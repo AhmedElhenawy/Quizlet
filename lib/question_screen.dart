@@ -21,7 +21,6 @@ class QuestionScreen extends StatefulWidget {
 
 class _QuestionScreenState extends State<QuestionScreen> {
   static const _questionSeconds = 20;
-  static final _api = TriviaApi();
 
   final _scroll = ScrollController();
   final _usedFiftyFifty = <int>{};
@@ -61,7 +60,7 @@ class _QuestionScreenState extends State<QuestionScreen> {
 
   Future<void> _loadQuestions() async {
     try {
-      final load = widget.loadQuestions ?? _api.fetchQuestions;
+      final load = widget.loadQuestions ?? TriviaApi.shared.fetchQuestions;
       final questions = await load(widget.settings);
       if (!mounted) return;
       if (questions.isEmpty) {
