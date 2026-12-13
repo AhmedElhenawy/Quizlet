@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'daily_progress.dart';
 import 'match_history_store.dart';
 import 'match_result.dart';
 import 'score_sync_controller.dart';
@@ -14,12 +15,18 @@ class ResultsScreen extends StatefulWidget {
     this.saveMatch = false,
     this.ownerUid,
     this.challengeId,
+    this.dailyOwnerUid,
+    this.dailyDate,
+    this.onSaved,
   });
 
   final MatchResult result;
   final bool saveMatch;
   final String? ownerUid;
   final String? challengeId;
+  final String? dailyOwnerUid;
+  final DateTime? dailyDate;
+  final VoidCallback? onSaved;
 
   @override
   State<ResultsScreen> createState() => _ResultsScreenState();
@@ -44,9 +51,15 @@ class _ResultsScreenState extends State<ResultsScreen> {
       ownerUid: ownerUid,
       challengeId: widget.challengeId,
     );
+    final dailyUid = widget.dailyOwnerUid;
+    final dailyDate = widget.dailyDate;
+    if (dailyUid != null && dailyDate != null && !widget.result.isSample) {
+      await DailyProgressStore().record(dailyUid, dailyDate);
+    }
     if (sync != null && ownerUid != null) {
       unawaited(sync.sync());
     }
+    widget.onSaved?.call();
   }
 
   @override

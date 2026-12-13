@@ -18,11 +18,18 @@ class QuestionScreen extends StatefulWidget {
     required this.settings,
     this.loadQuestions,
     this.challengeId,
-  }) : assert(challengeId == null || loadQuestions != null);
+    this.dailyOwnerUid,
+    this.dailyDate,
+    this.onSaved,
+  }) : assert(challengeId == null || loadQuestions != null),
+       assert((dailyOwnerUid == null) == (dailyDate == null));
 
   final GameSettings settings;
   final Future<List<TriviaQuestion>> Function(GameSettings)? loadQuestions;
   final String? challengeId;
+  final String? dailyOwnerUid;
+  final DateTime? dailyDate;
+  final VoidCallback? onSaved;
 
   @override
   State<QuestionScreen> createState() => _QuestionScreenState();
@@ -93,6 +100,8 @@ class _QuestionScreenState extends State<QuestionScreen> {
       setState(() {
         _error = _isPack
             ? 'Could not open this question pack.'
+            : widget.challengeId != null
+            ? 'Could not load this challenge. Try again online.'
             : error is TriviaException
             ? error.message
             : 'Could not load questions. Check your connection and try again.';
@@ -196,6 +205,9 @@ class _QuestionScreenState extends State<QuestionScreen> {
             saveMatch: true,
             ownerUid: _isPack ? null : _scoreOwner,
             challengeId: widget.challengeId,
+            dailyOwnerUid: widget.dailyOwnerUid,
+            dailyDate: widget.dailyDate,
+            onSaved: widget.onSaved,
           ),
         ),
       );
@@ -356,6 +368,8 @@ class _QuestionScreenState extends State<QuestionScreen> {
             ? 'Sample round'
             : _isPack
             ? 'Custom question pack'
+            : widget.challengeId != null
+            ? 'Friend challenge'
             : _offline
             ? 'Offline · Saved questions from Open Trivia Database'
             : 'Questions from Open Trivia Database',

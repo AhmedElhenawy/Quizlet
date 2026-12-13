@@ -69,8 +69,32 @@ service cloud.firestore {
         request.resource.data.createdAt == request.time;
     }
 
+    match /challenge_players/{uid} {
+      allow get: if registered();
+      allow create, update: if isPlayer(uid) &&
+        request.resource.data.keys().hasOnly(['active']) &&
+        request.resource.data.active == true;
+    }
+
     match /challenges/{challengeId} {
-      allow get: if registered() && (
+      function validChallenge(data) {
+        return data.keys().hasOnly([
+          'senderUid', 'recipientUid', 'category', 'difficulty', 'questions', 'createdAt'
+        ]) &&
+          data.senderUid == request.auth.uid &&
+          data.recipientUid is string &&
+          data.recipientUid.matches('^[a-zA-Z0-9]{20,128}$') &&
+          data.senderUid != data.recipientUid &&
+          exists(/databases/$(database)/documents/challenge_players/$(data.recipientUid)) &&
+          data.category is string &&
+          data.category.size() > 0 && data.category.size() <= 120 &&
+          data.difficulty in ['Any difficulty', 'Easy', 'Medium', 'Hard'] &&
+          data.questions is list &&
+          data.questions.size() >= 5 && data.questions.size() <= 50 &&
+          data.createdAt == request.time;
+      }
+      allow create: if registered() && validChallenge(request.resource.data);
+      allow read: if registered() && (
         request.auth.uid == resource.data.senderUid ||
         request.auth.uid == resource.data.recipientUid
       );

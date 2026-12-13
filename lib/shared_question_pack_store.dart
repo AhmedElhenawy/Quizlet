@@ -14,14 +14,9 @@ class SharedQuestionPackStore {
       RegExp(r'^[a-zA-Z0-9]{20}$').hasMatch(value);
 
   Future<String> publish(QuestionPack pack, {required String ownerUid}) async {
-    final questions = [
-      for (final question in pack.questions)
-        {
-          'text': question.text,
-          'answers': question.answers,
-          'correctIndex': question.answers.indexOf(question.correctAnswer),
-        },
-    ];
+    final questions = pack.questions
+        .map((question) => question.toSharedJson())
+        .toList();
     if (utf8
             .encode(jsonEncode({'title': pack.title, 'questions': questions}))
             .length >
@@ -69,25 +64,10 @@ class SharedQuestionPackStore {
   }
 
   TriviaQuestion _readQuestion(Object? item) {
-    if (item is Map) {
-      final text = item['text'];
-      final options = item['answers'];
-      final index = item['correctIndex'];
-      if (text is String &&
-          options is List &&
-          index is int &&
-          options.length == 4 &&
-          options.every((answer) => answer is String) &&
-          index >= 0 &&
-          index < options.length) {
-        final answers = options.cast<String>();
-        return TriviaQuestion(
-          text: text,
-          answers: answers,
-          correctAnswer: answers[index],
-        );
-      }
+    try {
+      return TriviaQuestion.fromSharedJson(item);
+    } on FormatException {
+      throw const FormatException('This shared pack has an invalid question.');
     }
-    throw const FormatException('This shared pack has an invalid question.');
   }
 }

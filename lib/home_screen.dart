@@ -1,16 +1,127 @@
+import 'dart:async';
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'challenge_details_screen.dart';
+import 'challenges_screen.dart';
+import 'daily_challenge_screen.dart';
+import 'daily_progress.dart';
 import 'game_setup_screen.dart';
 import 'profilePage.dart';
 import 'question_packs_screen.dart';
+import 'quiz_notifications.dart';
 import 'score_sync_controller.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   static const _cardGap = 12.0;
+  final _notifications = QuizNotifications.instance;
+  final _dailyStore = DailyProgressStore();
+  late var _daily = _loadDailyProgress();
+  Timer? _notificationTimer;
+
+  Future<DailyProgress> _loadDailyProgress() async {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    return uid == null ? const DailyProgress(null, 0) : _dailyStore.load(uid);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _notifications.tapped.addListener(_openNotification);
+    _openNotification();
+    _startNotificationChecks();
+  }
+
+  void _startNotificationChecks() {
+    _notificationTimer?.cancel();
+    if (!QuizNotifications.supported) return;
+    void check() =>
+        unawaited(_notifications.check(FirebaseAuth.instance.currentUser));
+    check();
+    _notificationTimer = Timer.periodic(
+      const Duration(minutes: 1),
+      (_) => check(),
+    );
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      setState(() {
+        _daily = _loadDailyProgress();
+      });
+      _startNotificationChecks();
+    } else {
+      _notificationTimer?.cancel();
+    }
+  }
+
+  void _openNotification() {
+    final payload = _notifications.tapped.value;
+    if (payload == null) return;
+    _notifications.tapped.value = null;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final parts = payload.split('|');
+      final user = FirebaseAuth.instance.currentUser;
+      if (parts.length != 2 || user == null || user.uid != parts.first) return;
+      if (parts.last == 'daily') {
+        _openDaily(context);
+      } else if (!user.isAnonymous) {
+        Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) =>
+                ChallengeDetailsScreen(id: parts.last, uid: user.uid),
+          ),
+        );
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _notificationTimer?.cancel();
+    _notifications.tapped.removeListener(_openNotification);
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  Future<void> _openDaily(BuildContext context) async {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) return;
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(builder: (_) => DailyChallengeScreen(uid: uid)),
+    );
+    if (!mounted) return;
+    setState(() {
+      _daily = _loadDailyProgress();
+    });
+  }
+
+  void _openChallenges(BuildContext context) {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null || user.isAnonymous) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Sign in with an account to challenge a friend.'),
+        ),
+      );
+      return;
+    }
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => ChallengesScreen(uid: user.uid)),
+    );
+  }
 
   void _openGameSetup(BuildContext context, {bool passAndPlay = false}) {
     Navigator.of(context).push(
@@ -36,6 +147,11 @@ class HomeScreen extends StatelessWidget {
   Future<void> _signOut(BuildContext context) async {
     try {
       await FirebaseAuth.instance.signOut();
+      unawaited(
+        _notifications.clear().catchError((Object error) {
+          debugPrint('Could not clear notifications: $error');
+        }),
+      );
     } on FirebaseAuthException {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -88,23 +204,31 @@ class HomeScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     spacing: 16,
                     children: [
-                      // These values are samples for the MS1 layout.
                       _cardGroup(cardWidth, [
                         _highlightCard(
                           theme,
                           icon: Icons.calendar_today_outlined,
                           title: 'Daily challenge',
-                          detail: 'Mixed trivia · 10 questions',
+                          detail: '10 questions',
                           background: colors.primaryContainer,
                           foreground: colors.onPrimaryContainer,
+                          onTap: () => _openDaily(context),
                         ),
-                        _highlightCard(
-                          theme,
-                          icon: Icons.local_fire_department_outlined,
-                          title: '3 days',
-                          detail: 'Current streak',
-                          background: colors.secondaryContainer,
-                          foreground: colors.onSecondaryContainer,
+                        FutureBuilder(
+                          future: _daily,
+                          builder: (context, snapshot) {
+                            final days = snapshot.data?.streak(DateTime.now());
+                            return _highlightCard(
+                              theme,
+                              icon: Icons.local_fire_department_outlined,
+                              title: days == null
+                                  ? 'Streak'
+                                  : '$days ${days == 1 ? 'day' : 'days'}',
+                              detail: 'Current streak',
+                              background: colors.secondaryContainer,
+                              foreground: colors.onSecondaryContainer,
+                            );
+                          },
                         ),
                       ]),
                       Text('Game modes', style: theme.textTheme.titleLarge),
@@ -129,6 +253,7 @@ class HomeScreen extends StatelessWidget {
                           icon: Icons.flag_outlined,
                           title: 'Challenge a friend',
                           detail: 'Send a trivia challenge',
+                          onTap: () => _openChallenges(context),
                         ),
                         _modeCard(
                           context,
@@ -187,37 +312,42 @@ class HomeScreen extends StatelessWidget {
     required String detail,
     required Color background,
     required Color foreground,
+    VoidCallback? onTap,
   }) {
     return Card(
       margin: EdgeInsets.zero,
       color: background,
-      child: Padding(
-        padding: const EdgeInsets.all(18),
-        child: Row(
-          spacing: 16,
-          children: [
-            Icon(icon, color: foreground, size: 28),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: 4,
-                children: [
-                  Text(
-                    title,
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      color: foreground,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(18),
+          child: Row(
+            spacing: 16,
+            children: [
+              Icon(icon, color: foreground, size: 28),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 4,
+                  children: [
+                    Text(
+                      title,
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        color: foreground,
+                      ),
                     ),
-                  ),
-                  Text(
-                    detail,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: foreground,
+                    Text(
+                      detail,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: foreground,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

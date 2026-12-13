@@ -1,8 +1,11 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
+import 'challenges_screen.dart';
+import 'daily_progress.dart';
 import 'match_history_screen.dart';
 import 'player_store.dart';
+import 'settings_screen.dart';
 
 class profilePage extends StatefulWidget {
   const profilePage({super.key});
@@ -14,6 +17,9 @@ class profilePage extends StatefulWidget {
 class _profilePageState extends State<profilePage> {
   late final _user = FirebaseAuth.instance.currentUser;
   late final _localPlayer = _loadLocalPlayer();
+  late final _daily = _user == null
+      ? Future.value(const DailyProgress(null, 0))
+      : DailyProgressStore().load(_user.uid);
 
   Future<LocalPlayer?> _loadLocalPlayer() async {
     final user = _user;
@@ -49,8 +55,8 @@ class _profilePageState extends State<profilePage> {
             icon: const Icon(Icons.settings),
             tooltip: 'Settings',
             onPressed: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Settings clicked')),
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const SettingsScreen()),
               );
             },
           )
@@ -88,7 +94,14 @@ class _profilePageState extends State<profilePage> {
                 const SizedBox(height: 16),
 
                 // Stats Summary (World Ranking, Points, Streak)
-                _buildStatsRow(theme, colorScheme),
+                FutureBuilder(
+                  future: _daily,
+                  builder: (context, snapshot) => _buildStatsRow(
+                    theme,
+                    colorScheme,
+                    snapshot.data?.streak(DateTime.now()),
+                  ),
+                ),
                 const SizedBox(height: 16),
 
                 Card(
@@ -108,8 +121,28 @@ class _profilePageState extends State<profilePage> {
                 ),
                 const SizedBox(height: 16),
 
-                // Quiz Streak Card
-                _buildStreakCard(theme, colorScheme),
+                if (_user != null && !_user.isAnonymous)
+                  Card(
+                    color: colorScheme.surfaceContainerLow,
+                    child: ListTile(
+                      leading: const Icon(Icons.flag_outlined),
+                      title: const Text('Friend challenges'),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => ChallengesScreen(uid: _user.uid),
+                        ),
+                      ),
+                    ),
+                  ),
+                FutureBuilder(
+                  future: _daily,
+                  builder: (context, snapshot) => _buildStreakCard(
+                    theme,
+                    colorScheme,
+                    snapshot.data ?? const DailyProgress(null, 0),
+                  ),
+                ),
                 const SizedBox(height: 16),
 
                 // Leaderboard Card
@@ -177,7 +210,7 @@ class _profilePageState extends State<profilePage> {
     );
   }
 
-  Widget _buildStatsRow(ThemeData theme, ColorScheme colorScheme) {
+  Widget _buildStatsRow(ThemeData theme, ColorScheme colorScheme, int? streak) {
     return Row(
       children: [
         Expanded(
@@ -209,7 +242,7 @@ class _profilePageState extends State<profilePage> {
             icon: Icons.whatshot,
             iconColor: Colors.deepOrangeAccent,
             label: "Streak",
-            value: "7 Days",
+            value: streak == null ? '—' : '$streak ${streak == 1 ? 'day' : 'days'}',
           ),
         ),
       ],
@@ -252,7 +285,19 @@ class _profilePageState extends State<profilePage> {
     );
   }
 
-  Widget _buildStreakCard(ThemeData theme, ColorScheme colorScheme) {
+  Widget _buildStreakCard(ThemeData theme, ColorScheme colorScheme, DailyProgress progress) {
+    final today = DateTime.now();
+    final last = DateTime.tryParse(progress.lastDay ?? '');
+    final start = last == null
+        ? null
+        : DailyProgress.dateKey(DateTime(last.year, last.month, last.day - progress.days + 1));
+    final active = List.generate(7, (i) {
+      final date = DailyProgress.dateKey(
+        DateTime(today.year, today.month, today.day - today.weekday + 1 + i),
+      );
+      return start != null && date.compareTo(start) >= 0 &&
+          date.compareTo(progress.lastDay!) <= 0;
+    });
     return Card(
       elevation: 1,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -277,7 +322,7 @@ class _profilePageState extends State<profilePage> {
                   ],
                 ),
                 Text(
-                  "7/7 Days Active 🔥",
+                  "${active.where((day) => day).length}/7 days in current streak",
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: Colors.deepOrange,
                     fontWeight: FontWeight.bold,
@@ -303,7 +348,7 @@ class _profilePageState extends State<profilePage> {
                       width: 38,
                       height: 38,
                       decoration: BoxDecoration(
-                        color: Colors.green,
+                        color: active[index] ? colorScheme.primaryContainer : colorScheme.surfaceContainerHighest,
                         borderRadius: BorderRadius.circular(10),
                         boxShadow: const [
                           BoxShadow(
@@ -313,9 +358,9 @@ class _profilePageState extends State<profilePage> {
                           )
                         ],
                       ),
-                      child: const Icon(
-                        Icons.check,
-                        color: Colors.white,
+                      child: Icon(
+                        active[index] ? Icons.check : Icons.remove,
+                        color: active[index] ? colorScheme.onPrimaryContainer : colorScheme.onSurfaceVariant,
                         size: 20,
                       ),
                     ),
