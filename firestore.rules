@@ -57,6 +57,18 @@ service cloud.firestore {
         request.resource.data.points > resource.data.points;
     }
 
+    match /shared_question_packs/{code} {
+      allow get: if registered();
+      allow create: if registered() && code.matches('^[a-zA-Z0-9]{20}$') &&
+        request.resource.data.keys().hasAll(['ownerUid', 'title', 'questions', 'createdAt']) &&
+        request.resource.data.keys().hasOnly(['ownerUid', 'title', 'questions', 'createdAt']) &&
+        request.resource.data.ownerUid == request.auth.uid &&
+        request.resource.data.title is string && request.resource.data.title.size() > 0 &&
+        request.resource.data.questions is list &&
+        request.resource.data.questions.size() >= 5 && request.resource.data.questions.size() <= 50 &&
+        request.resource.data.createdAt == request.time;
+    }
+
     match /challenges/{challengeId} {
       allow get: if registered() && (
         request.auth.uid == resource.data.senderUid ||

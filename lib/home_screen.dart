@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import 'game_setup_screen.dart';
 import 'profilePage.dart';
+import 'question_packs_screen.dart';
 import 'score_sync_controller.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -15,6 +16,19 @@ class HomeScreen extends StatelessWidget {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => GameSetupScreen(initialPassAndPlay: passAndPlay),
+      ),
+    );
+  }
+
+  void _openQuestionPacks(BuildContext context) {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) return;
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => QuestionPacksScreen(
+          ownerUid: user.uid,
+          canShare: !user.isAnonymous,
+        ),
       ),
     );
   }
@@ -121,6 +135,7 @@ class HomeScreen extends StatelessWidget {
                           icon: Icons.layers_outlined,
                           title: 'Question packs',
                           detail: 'Play a custom set',
+                          onTap: () => _openQuestionPacks(context),
                         ),
                       ]),
                       Consumer<ScoreSyncController>(

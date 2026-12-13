@@ -56,6 +56,8 @@ class _QuestionScreenState extends State<QuestionScreen> {
 
   int get _player => _index % _players.length;
   TriviaQuestion get _question => _questions[_index];
+  bool get _isPack =>
+      widget.loadQuestions != null && widget.challengeId == null;
 
   @override
   void initState() {
@@ -89,7 +91,9 @@ class _QuestionScreenState extends State<QuestionScreen> {
     } catch (error) {
       if (!mounted) return;
       setState(() {
-        _error = error is TriviaException
+        _error = _isPack
+            ? 'Could not open this question pack.'
+            : error is TriviaException
             ? error.message
             : 'Could not load questions. Check your connection and try again.';
       });
@@ -190,9 +194,7 @@ class _QuestionScreenState extends State<QuestionScreen> {
           builder: (_) => ResultsScreen(
             result: result,
             saveMatch: true,
-            ownerUid: widget.loadQuestions == null || widget.challengeId != null
-                ? _scoreOwner
-                : null,
+            ownerUid: _isPack ? null : _scoreOwner,
             challengeId: widget.challengeId,
           ),
         ),
@@ -242,7 +244,7 @@ class _QuestionScreenState extends State<QuestionScreen> {
                           },
                           child: const Text('Try again'),
                         ),
-                        if (widget.challengeId == null)
+                        if (widget.loadQuestions == null)
                           OutlinedButton(
                             onPressed: _playSamples,
                             child: const Text('Play a 5-question sample round'),
@@ -352,6 +354,8 @@ class _QuestionScreenState extends State<QuestionScreen> {
       Text(
         _usingSamples
             ? 'Sample round'
+            : _isPack
+            ? 'Custom question pack'
             : _offline
             ? 'Offline · Saved questions from Open Trivia Database'
             : 'Questions from Open Trivia Database',
