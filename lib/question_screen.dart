@@ -8,6 +8,7 @@ import 'match_result.dart';
 import 'player_store.dart';
 import 'profile_view_model.dart';
 import 'results_screen.dart';
+import 'round_score.dart';
 import 'sample_questions.dart';
 import 'trivia_api.dart';
 import 'trivia_question.dart';
@@ -48,7 +49,7 @@ class _QuestionScreenState extends State<QuestionScreen> {
   late final _players = widget.settings.playerNames.isEmpty
       ? ['You']
       : widget.settings.playerNames;
-  late final _scores = List.filled(_players.length, 0);
+  late final _scores = List.generate(_players.length, (_) => RoundScore());
 
   var _questions = <TriviaQuestion>[];
   Timer? _timer;
@@ -63,6 +64,7 @@ class _QuestionScreenState extends State<QuestionScreen> {
   late final LocalPlayer _owner;
 
   int get _player => _index % _players.length;
+  RoundScore get _score => _scores[_player];
   TriviaQuestion get _question => _questions[_index];
   bool get _isPack =>
       widget.loadQuestions != null && widget.challengeId == null;
@@ -150,8 +152,8 @@ class _QuestionScreenState extends State<QuestionScreen> {
     };
     setState(() {
       _selectedAnswer = answer;
-      if (correct) _scores[_player] += 10 + _secondsLeft;
-      _feedback = outcome.label;
+      final points = _score.record(outcome, _secondsLeft);
+      _feedback = correct ? 'Correct! +$points pts' : outcome.label;
       _answers.add(
         MatchAnswer(
           playerIndex: _player,
@@ -195,7 +197,7 @@ class _QuestionScreenState extends State<QuestionScreen> {
         isSample: _usingSamples,
         players: [
           for (var index = 0; index < _players.length; index++)
-            MatchPlayer(name: _players[index], score: _scores[index]),
+            MatchPlayer(name: _players[index], score: _scores[index].total),
         ],
         answers: _answers,
       );
@@ -297,8 +299,15 @@ class _QuestionScreenState extends State<QuestionScreen> {
         children: [
           Text('Question ${_index + 1} of ${_questions.length}'),
           if (_players.length > 1) Text('${_players[_player]}’s turn'),
-          Text('Score ${_scores[_player]}'),
+          Text('Score ${_score.total}'),
           Text('${_secondsLeft}s left'),
+          if (_score.streak > 0)
+            Text(
+              '${_score.streak} in a row',
+              style: theme.textTheme.labelLarge?.copyWith(
+                color: colors.primary,
+              ),
+            ),
         ],
       ),
       LinearProgressIndicator(
@@ -336,6 +345,21 @@ class _QuestionScreenState extends State<QuestionScreen> {
       else
         ...options,
       if (answered) ...[
+        if (_score.streakBonus > 0)
+          Row(
+            spacing: 6,
+            children: [
+              Icon(Icons.local_fire_department, color: colors.primary),
+              Expanded(
+                child: Text(
+                  'Includes +${_score.streakBonus} streak bonus',
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    color: colors.primary,
+                  ),
+                ),
+              ),
+            ],
+          ),
         Text(
           '$_feedback · Correct answer: ${_question.correctAnswer}',
           style: theme.textTheme.bodyLarge,

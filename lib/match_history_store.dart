@@ -1,3 +1,4 @@
+import 'accuracy_stats.dart';
 import 'match_result.dart';
 import 'player_store.dart';
 import 'quiz_database.dart';
@@ -73,6 +74,63 @@ class MatchHistoryStore {
       }
       await batch.commit(noResult: true);
     });
+  }
+
+  Future<AccuracyStats> loadAccuracy(String ownerUid) async {
+    final db = await QuizDatabase.open();
+    // In pass-and-play the account owner isn't necessarily one of the players.
+    const singlePlayer = '''
+      m.owner_uid = ? AND m.is_sample = 0 AND NOT EXISTS (
+        SELECT 1 FROM match_players p
+        WHERE p.match_id = m.id AND p.player_index > 0
+      )
+    ''';
+    const counts = "SUM(a.outcome = 'correct') AS correct, COUNT(*) AS total";
+
+    // Mixed rounds can have a different category for every saved question.
+    final categories = await db.rawQuery(
+      '''
+      SELECT COALESCE(q.category, m.category) AS topic, $counts
+      FROM matches m
+      JOIN match_answers a ON a.match_id = m.id
+      LEFT JOIN cached_questions q
+        ON m.category = 'Any category' AND q.question = a.question
+      WHERE $singlePlayer
+      GROUP BY topic
+      ORDER BY total DESC, topic COLLATE NOCASE
+    ''',
+      [ownerUid],
+    );
+
+    final recent = await db.rawQuery(
+      '''
+      SELECT m.category AS topic, m.played_at, $counts
+      FROM matches m
+      JOIN match_answers a ON a.match_id = m.id
+      WHERE $singlePlayer
+      GROUP BY m.id
+      ORDER BY m.played_at DESC, m.id DESC
+      LIMIT 5
+    ''',
+      [ownerUid],
+    );
+
+    AccuracyEntry entry(Map<String, Object?> row) {
+      final date = row['played_at'] as int?;
+      return AccuracyEntry(
+        row['topic'] as String,
+        row['correct'] as int,
+        row['total'] as int,
+        playedAt: date == null
+            ? null
+            : DateTime.fromMillisecondsSinceEpoch(date),
+      );
+    }
+
+    return AccuracyStats(
+      categories.map(entry).toList(),
+      recent.map(entry).toList(),
+    );
   }
 
   Future<List<MatchSummary>> loadHistory(String ownerUid) async {

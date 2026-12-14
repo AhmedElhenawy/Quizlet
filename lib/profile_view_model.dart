@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import 'accuracy_stats.dart';
+import 'match_history_store.dart';
 import 'player_repository.dart';
 import 'player_store.dart';
 
@@ -11,6 +13,9 @@ class ProfileViewModel extends ChangeNotifier {
   LocalPlayer? _player;
 
   LocalPlayer? get player => _player;
+
+  Future<AccuracyStats> loadAccuracy() =>
+      MatchHistoryStore.instance.loadAccuracy(_player!.uid);
 
   Future<void> setPlayer(LocalPlayer? account) async {
     await _updates?.cancel();

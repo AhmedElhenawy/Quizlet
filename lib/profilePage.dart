@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'accuracy_card.dart';
 import 'challenges_screen.dart';
 import 'daily_progress.dart';
 import 'leaderboard_card.dart';
@@ -24,6 +25,15 @@ class _profilePageState extends State<profilePage> {
   );
 
   late final LeaderboardViewModel _board;
+  late var _accuracy = context.read<ProfileViewModel>().loadAccuracy();
+
+  void _reloadAccuracy() {
+    final profile = context.read<ProfileViewModel>();
+    if (profile.player == null) return;
+    setState(() {
+      _accuracy = profile.loadAccuracy();
+    });
+  }
 
   @override
   void initState() {
@@ -117,11 +127,14 @@ class _profilePageState extends State<profilePage> {
                       leading: const Icon(Icons.flag_outlined),
                       title: const Text('Friend challenges'),
                       trailing: const Icon(Icons.chevron_right),
-                      onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => ChallengesScreen(uid: player.uid),
-                        ),
-                      ),
+                      onTap: () async {
+                        await Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => ChallengesScreen(uid: player.uid),
+                          ),
+                        );
+                        if (mounted) _reloadAccuracy();
+                      },
                     ),
                   ),
                 FutureBuilder(
@@ -132,6 +145,9 @@ class _profilePageState extends State<profilePage> {
                     snapshot.data ?? const DailyProgress(null, 0),
                   ),
                 ),
+                const SizedBox(height: 16),
+
+                AccuracyCard(stats: _accuracy, onRetry: _reloadAccuracy),
                 const SizedBox(height: 16),
 
                 LeaderboardCard(board: _board, nickname: player.displayName),

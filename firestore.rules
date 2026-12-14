@@ -20,7 +20,8 @@ service cloud.firestore {
     function validWeeklyScore(data) {
       return data.keys().hasAll(['matchId', 'points', 'completedAt', 'week']) &&
         data.keys().hasOnly(['matchId', 'points', 'completedAt', 'week']) &&
-        validScore(data) && data.points <= 1500 &&
+        // 50 instant answers earn 1500 base and time points plus 470 in streak bonuses.
+        validScore(data) && data.points <= 1970 &&
         data.week is string && data.week.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
     }
 
