@@ -9,7 +9,9 @@ import 'challenges_screen.dart';
 import 'daily_challenge_screen.dart';
 import 'daily_progress.dart';
 import 'game_setup_screen.dart';
+import 'nickname_dialog.dart';
 import 'profilePage.dart';
+import 'profile_view_model.dart';
 import 'question_packs_screen.dart';
 import 'quiz_notifications.dart';
 import 'score_sync_controller.dart';
@@ -164,6 +166,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final player = context.watch<ProfileViewModel>().player;
 
     return Scaffold(
       appBar: AppBar(
@@ -204,6 +207,18 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     spacing: 16,
                     children: [
+                      if (player != null &&
+                          !player.isGuest &&
+                          player.displayName == null)
+                        Card(
+                          margin: EdgeInsets.zero,
+                          child: ListTile(
+                            leading: const Icon(Icons.person_add_alt_1_outlined),
+                            title: const Text('Choose a nickname'),
+                            trailing: const Icon(Icons.chevron_right),
+                            onTap: () => showNicknameDialog(context),
+                          ),
+                        ),
                       _cardGroup(cardWidth, [
                         _highlightCard(
                           theme,

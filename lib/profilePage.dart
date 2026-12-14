@@ -1,10 +1,11 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import 'challenges_screen.dart';
 import 'daily_progress.dart';
 import 'match_history_screen.dart';
-import 'player_store.dart';
+import 'nickname_dialog.dart';
+import 'profile_view_model.dart';
 import 'settings_screen.dart';
 
 class profilePage extends StatefulWidget {
@@ -15,17 +16,9 @@ class profilePage extends StatefulWidget {
 }
 
 class _profilePageState extends State<profilePage> {
-  late final _user = FirebaseAuth.instance.currentUser;
-  late final _localPlayer = _loadLocalPlayer();
-  late final _daily = _user == null
-      ? Future.value(const DailyProgress(null, 0))
-      : DailyProgressStore().load(_user.uid);
-
-  Future<LocalPlayer?> _loadLocalPlayer() async {
-    final user = _user;
-    if (user == null) return null;
-    return PlayerStore().load(user.uid);
-  }
+  late final _daily = DailyProgressStore().load(
+    context.read<ProfileViewModel>().player!.uid,
+  );
 
   final List<_LeaderboardItem> _leaderboard = const [
     _LeaderboardItem(rank: 1, name: "Mazen Ahmed (You)", score: "2,450 pts", isCurrentUser: true),
@@ -44,6 +37,8 @@ class _profilePageState extends State<profilePage> {
 
   @override
   Widget build(BuildContext context) {
+    final player = context.watch<ProfileViewModel>().player;
+    if (player == null) return const SizedBox.shrink();
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
@@ -71,25 +66,12 @@ class _profilePageState extends State<profilePage> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 // Profile Header Card
-                FutureBuilder<LocalPlayer?>(
-                  future: _localPlayer,
-                  builder: (context, snapshot) {
-                    final player = snapshot.data;
-                    final displayName =
-                        player?.displayName ?? _user?.displayName;
-                    final isGuest =
-                        player?.isGuest ?? _user?.isAnonymous ?? false;
-                    var name = isGuest ? 'Guest' : 'Player';
-                    if (displayName != null && displayName.trim().isNotEmpty) {
-                      name = displayName;
-                    }
-                    return _buildProfileHeader(
-                      theme,
-                      colorScheme,
-                      name: name,
-                      email: player?.email ?? _user?.email,
-                    );
-                  },
+                _buildProfileHeader(
+                  theme,
+                  colorScheme,
+                  name: player.isGuest ? 'Guest' : player.displayName ?? 'Player',
+                  email: player.email,
+                  canEdit: !player.isGuest,
                 ),
                 const SizedBox(height: 16),
 
@@ -113,7 +95,7 @@ class _profilePageState extends State<profilePage> {
                     onTap: () {
                       Navigator.of(context).push(
                         MaterialPageRoute<void>(
-                          builder: (_) => const MatchHistoryScreen(),
+                          builder: (_) => MatchHistoryScreen(ownerUid: player.uid),
                         ),
                       );
                     },
@@ -121,7 +103,7 @@ class _profilePageState extends State<profilePage> {
                 ),
                 const SizedBox(height: 16),
 
-                if (_user != null && !_user.isAnonymous)
+                if (!player.isGuest)
                   Card(
                     color: colorScheme.surfaceContainerLow,
                     child: ListTile(
@@ -130,7 +112,7 @@ class _profilePageState extends State<profilePage> {
                       trailing: const Icon(Icons.chevron_right),
                       onTap: () => Navigator.of(context).push(
                         MaterialPageRoute<void>(
-                          builder: (_) => ChallengesScreen(uid: _user.uid),
+                          builder: (_) => ChallengesScreen(uid: player.uid),
                         ),
                       ),
                     ),
@@ -160,6 +142,7 @@ class _profilePageState extends State<profilePage> {
     ColorScheme colorScheme, {
     required String name,
     required String? email,
+    required bool canEdit,
   }) {
     return Card(
       elevation: 2,
@@ -201,6 +184,15 @@ class _profilePageState extends State<profilePage> {
                       ),
                     ),
                   ],
+                  if (canEdit)
+                    TextButton.icon(
+                      onPressed: () => showNicknameDialog(context),
+                      icon: const Icon(Icons.edit_outlined, size: 18),
+                      label: const Text('Edit nickname'),
+                      style: TextButton.styleFrom(
+                        foregroundColor: colorScheme.onPrimaryContainer,
+                      ),
+                    ),
                 ],
               ),
             ),

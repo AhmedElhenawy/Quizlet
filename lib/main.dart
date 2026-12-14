@@ -6,6 +6,7 @@ import 'dart:convert';
 import 'package:provider/provider.dart';
 
 import 'app_settings.dart';
+import 'profile_view_model.dart';
 import 'quiz_notifications.dart';
 import 'score_sync_controller.dart';
 
@@ -32,6 +33,7 @@ void main() async {
     MultiProvider(
       providers: [
         ChangeNotifierProvider.value(value: settings),
+        ChangeNotifierProvider(create: (_) => ProfileViewModel()),
         ChangeNotifierProvider(create: (_) => ScoreSyncController()),
       ],
       child: MyApp(darkTheme: darkTheme, lightTheme: lightTheme),

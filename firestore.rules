@@ -38,6 +38,37 @@ service cloud.firestore {
       );
     }
 
+    function nicknameKey(name) {
+      return 'n_' + name.lower();
+    }
+
+    match /players/{uid} {
+      function validProfile() {
+        let name = request.resource.data.nickname;
+        return isPlayer(uid) && request.resource.data.keys().hasOnly(['nickname']) &&
+          name is string && name == name.trim() && name.matches('[^/\\p{C}]{3,15}') &&
+          getAfter(/databases/$(database)/documents/nicknames/$(nicknameKey(name))).data.uid == uid;
+      }
+
+      allow get: if registered();
+      allow create: if validProfile();
+      allow update: if validProfile() && (
+        nicknameKey(resource.data.nickname) == nicknameKey(request.resource.data.nickname) ||
+        !existsAfter(/databases/$(database)/documents/nicknames/$(nicknameKey(resource.data.nickname)))
+      );
+    }
+
+    match /nicknames/{key} {
+      function playerKeyAfter(uid) {
+        return nicknameKey(getAfter(/databases/$(database)/documents/players/$(uid)).data.nickname);
+      }
+
+      allow get: if registered();
+      allow create: if isPlayer(request.resource.data.uid) &&
+        request.resource.data.keys().hasOnly(['uid']) && playerKeyAfter(request.auth.uid) == key;
+      allow delete: if isPlayer(resource.data.uid) && playerKeyAfter(request.auth.uid) != key;
+    }
+
     match /players/{uid}/scores/{matchId} {
       allow read: if isPlayer(uid);
       allow create: if isPlayer(uid) &&
