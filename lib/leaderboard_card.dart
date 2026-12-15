@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'app_spacing.dart';
 import 'leaderboard_repository.dart';
 import 'leaderboard_view_model.dart';
 
@@ -14,17 +15,17 @@ class LeaderboardCard extends StatelessWidget {
     final theme = Theme.of(context);
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: context.gaps.padding,
         child: ListenableBuilder(
           listenable: board,
           builder: (context, _) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 12,
+            spacing: context.gaps.medium,
             children: [
               Row(
                 children: [
                   Icon(Icons.leaderboard, color: theme.colorScheme.primary),
-                  const SizedBox(width: 8),
+                  SizedBox(width: context.gaps.small),
                   Expanded(
                     child: Text(
                       'Leaderboard',
@@ -43,6 +44,7 @@ class LeaderboardCard extends StatelessWidget {
                 const Text('Sign in with an account to see the rankings.')
               else ...[
                 SegmentedButton<bool>(
+                  showSelectedIcon: false,
                   segments: const [
                     ButtonSegment(value: false, label: Text('Global')),
                     ButtonSegment(value: true, label: Text('Weekly')),
@@ -108,9 +110,12 @@ class LeaderboardCard extends StatelessWidget {
     return ColoredBox(
       color: mine ? colors.primaryContainer : colors.surfaceContainerLow,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+        padding: EdgeInsets.symmetric(
+          vertical: context.gaps.small,
+          horizontal: context.gaps.small,
+        ),
         child: Row(
-          spacing: 10,
+          spacing: context.gaps.small,
           children: [
             CircleAvatar(
               radius: 17,
@@ -130,10 +135,15 @@ class LeaderboardCard extends StatelessWidget {
             Expanded(
               child: Text(
                 mine ? '$name (You)' : name,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  fontWeight: mine ? FontWeight.bold : FontWeight.normal,
-                  color: mine ? colors.onPrimaryContainer : colors.onSurface,
-                ),
+                style:
+                    (mine
+                            ? theme.textTheme.titleSmall
+                            : theme.textTheme.bodyMedium)
+                        ?.copyWith(
+                          color: mine
+                              ? colors.onPrimaryContainer
+                              : colors.onSurface,
+                        ),
               ),
             ),
             Text(

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'app_spacing.dart';
 import 'match_history_store.dart';
 import 'match_result.dart';
 import 'results_screen.dart';
@@ -82,9 +83,10 @@ class _MatchHistoryScreenState extends State<MatchHistoryScreen> {
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 760),
                 child: ListView.separated(
-                  padding: const EdgeInsets.all(16),
+                  padding: context.gaps.padding,
                   itemCount: matches.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: 8),
+                  separatorBuilder: (_, _) =>
+                      SizedBox(height: context.gaps.small),
                   itemBuilder: (context, index) {
                     final match = matches[index];
                     final date = format.formatShortDate(match.playedAt);
@@ -92,7 +94,7 @@ class _MatchHistoryScreenState extends State<MatchHistoryScreen> {
                       TimeOfDay.fromDateTime(match.playedAt),
                     );
                     final players = match.playerCount == 1
-                        ? 'Solo'
+                        ? '1 player'
                         : '${match.playerCount} players';
                     return Card(
                       margin: EdgeInsets.zero,

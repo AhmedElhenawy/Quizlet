@@ -6,22 +6,31 @@ import 'dart:convert';
 import 'package:provider/provider.dart';
 
 import 'app_settings.dart';
+import 'app_spacing.dart';
 import 'profile_view_model.dart';
 import 'quiz_notifications.dart';
 import 'score_sync_controller.dart';
 
+Future<ThemeData> _loadTheme(String name) async {
+  final json = await rootBundle.loadString('assets/themes/${name}_theme.json');
+  final theme = ThemeDecoder.decodeThemeData(jsonDecode(json))!;
+  const gaps = AppSpacing();
+  return theme.copyWith(
+    extensions: [...theme.extensions.values, gaps],
+    segmentedButtonTheme: SegmentedButtonThemeData(
+      style: SegmentedButton.styleFrom(
+        padding: EdgeInsets.all(gaps.tiny),
+        selectedBackgroundColor: theme.colorScheme.primary,
+        selectedForegroundColor: theme.colorScheme.onPrimary,
+      ),
+    ),
+  );
+}
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  final themeStrL = await rootBundle.loadString(
-    'assets/themes/light_theme.json',
-  );
-  final themeJsonL = jsonDecode(themeStrL);
-  final lightTheme = ThemeDecoder.decodeThemeData(themeJsonL)!;
-  final themeStrD = await rootBundle.loadString(
-    'assets/themes/dark_theme.json',
-  );
-  final themeJsonD = jsonDecode(themeStrD);
-  final darkTheme = ThemeDecoder.decodeThemeData(themeJsonD)!;
+  final lightTheme = await _loadTheme('light');
+  final darkTheme = await _loadTheme('dark');
 
   final settings = await AppSettings.load();
   try {
@@ -50,7 +59,7 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Flutter Demo',
+      title: 'Quizlet',
       debugShowCheckedModeBanner: false,
       theme: lightTheme,
       darkTheme: darkTheme,

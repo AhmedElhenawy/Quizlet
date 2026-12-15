@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'app_spacing.dart';
 import 'question_pack_store.dart';
 import 'trivia_question.dart';
 
@@ -89,7 +90,7 @@ class _QuestionPackEditorState extends State<QuestionPackEditor> {
             child: Form(
               key: _form,
               child: ListView(
-                padding: const EdgeInsets.all(16),
+                padding: context.gaps.padding,
                 keyboardDismissBehavior:
                     ScrollViewKeyboardDismissBehavior.onDrag,
                 children: [
@@ -102,12 +103,12 @@ class _QuestionPackEditorState extends State<QuestionPackEditor> {
                         ? 'Enter a pack title.'
                         : null,
                   ),
-                  const SizedBox(height: 20),
+                  SizedBox(height: context.gaps.large),
                   Text(
                     'Questions (${_questions.length}/50)',
                     style: theme.textTheme.titleMedium,
                   ),
-                  const SizedBox(height: 8),
+                  SizedBox(height: context.gaps.small),
                   for (var i = 0; i < _questions.length; i++)
                     Card(
                       child: ListTile(
@@ -137,13 +138,17 @@ class _QuestionPackEditorState extends State<QuestionPackEditor> {
                   ),
                   if (_error case final String message)
                     Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      padding: EdgeInsets.symmetric(
+                        vertical: context.gaps.small,
+                      ),
                       child: Text(
                         message,
-                        style: TextStyle(color: theme.colorScheme.error),
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: theme.colorScheme.error,
+                        ),
                       ),
                     ),
-                  const SizedBox(height: 8),
+                  SizedBox(height: context.gaps.small),
                   FilledButton(
                     onPressed: _saving ? null : _save,
                     child: Text(_saving ? 'Saving…' : 'Save pack'),
@@ -212,7 +217,7 @@ class _PackQuestionDialogState extends State<_PackQuestionDialog> {
         key: _form,
         child: Column(
           mainAxisSize: MainAxisSize.min,
-          spacing: 12,
+          spacing: context.gaps.medium,
           children: [
             TextFormField(
               controller: _text,
@@ -241,6 +246,7 @@ class _PackQuestionDialogState extends State<_PackQuestionDialog> {
               ),
             DropdownButtonFormField<int>(
               initialValue: _correct,
+              isExpanded: true,
               decoration: const InputDecoration(labelText: 'Correct answer'),
               items: [
                 for (var i = 0; i < _answers.length; i++)

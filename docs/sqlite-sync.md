@@ -5,7 +5,11 @@ records the Firebase UID captured when the round starts. The Provider
 controller reads only the active registered player's queue and removes an
 entry after Firestore acknowledges it. It retries every 15 seconds while
 there is a failed upload and the app is open, and tries again on resume
-or when another round is saved. Old entries without a UID are kept locally.
+or when another score is queued. Old entries without a UID are kept locally.
+Home shows the number of scores still waiting. The leaderboard refreshes
+after a successful score upload even if a different entry needs a retry.
+Signing out clears the on-screen count and leaves unsent scores in SQLite
+for the next time that player signs in.
 
 - **Retried score upload.** Use the local match ID as the document ID under
   the player's scores. Firestore saves the receipt, adds the points to the

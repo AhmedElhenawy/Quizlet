@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'app_spacing.dart';
 import 'daily_progress.dart';
 import 'game_settings.dart';
 import 'question_screen.dart';
@@ -33,15 +34,15 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 640),
             child: ListView(
-              padding: const EdgeInsets.all(16),
+              padding: context.gaps.padding,
               children: [
                 Text(
                   category.value,
                   style: Theme.of(context).textTheme.headlineSmall,
                 ),
-                const SizedBox(height: 8),
+                SizedBox(height: context.gaps.small),
                 const Text('10 questions'),
-                const SizedBox(height: 16),
+                SizedBox(height: context.gaps.large),
                 FutureBuilder<DailyProgress>(
                   future: _progress,
                   builder: (context, snapshot) {

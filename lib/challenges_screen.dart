@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'app_spacing.dart';
 import 'challenge_details_screen.dart';
 import 'challenge_store.dart';
 import 'game_setup_screen.dart';
@@ -49,6 +50,7 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
     final friend = await showDialog<String>(
       context: context,
       builder: (dialogContext) => AlertDialog(
+        scrollable: true,
         title: const Text('Challenge a friend'),
         content: Form(
           key: form,
@@ -134,11 +136,11 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
                     )
                     .toList();
                 return ListView(
-                  padding: const EdgeInsets.all(16),
+                  padding: context.gaps.padding,
                   children: [
                     Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
+                      spacing: context.gaps.small,
+                      runSpacing: context.gaps.small,
                       children: [
                         FilledButton.icon(
                           onPressed: _busy ? null : _newChallenge,
@@ -152,12 +154,13 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 12),
+                    SizedBox(height: context.gaps.medium),
                     const Text(
                       'To challenge someone, ask them for their friend code.',
                     ),
-                    const SizedBox(height: 16),
+                    SizedBox(height: context.gaps.large),
                     SegmentedButton<bool>(
+                      showSelectedIcon: false,
                       segments: const [
                         ButtonSegment(value: false, label: Text('Received')),
                         ButtonSegment(value: true, label: Text('Sent')),
@@ -166,7 +169,7 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
                       onSelectionChanged: (value) =>
                           setState(() => _sent = value.first),
                     ),
-                    const SizedBox(height: 16),
+                    SizedBox(height: context.gaps.large),
                     if (_busy) const LinearProgressIndicator(),
                     if (snapshot.hasError) ...[
                       const Text('Could not load challenges.'),

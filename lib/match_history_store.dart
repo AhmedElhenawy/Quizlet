@@ -8,14 +8,15 @@ class MatchHistoryStore {
 
   static final instance = MatchHistoryStore._();
 
-  Future<void> save(
+  // Return whether this save added a score to the upload queue.
+  Future<bool> save(
     MatchResult match, {
     required LocalPlayer owner,
     required bool isPack,
     String? challengeId,
   }) async {
     final db = await QuizDatabase.open();
-    await db.transaction((transaction) async {
+    return db.transaction((transaction) async {
       // Repeating a save should keep the original match and its answers.
       final existing = await transaction.query(
         'matches',
@@ -23,7 +24,7 @@ class MatchHistoryStore {
         where: 'id = ?',
         whereArgs: [match.id],
       );
-      if (existing.isNotEmpty) return;
+      if (existing.isNotEmpty) return false;
 
       final batch = transaction.batch();
       batch.rawInsert(
@@ -61,10 +62,12 @@ class MatchHistoryStore {
         });
       }
       // Guests and custom packs keep local history without posting a score.
-      if (!owner.isGuest &&
+      final queueScore =
+          !owner.isGuest &&
           !isPack &&
           !match.isSample &&
-          match.players.length == 1) {
+          match.players.length == 1;
+      if (queueScore) {
         batch.insert('pending_scores', {
           'match_id': match.id,
           'player_index': 0,
@@ -73,6 +76,7 @@ class MatchHistoryStore {
         });
       }
       await batch.commit(noResult: true);
+      return queueScore;
     });
   }
 

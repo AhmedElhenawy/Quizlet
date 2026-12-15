@@ -9,7 +9,7 @@ import 'score_sync_controller.dart';
 class LeaderboardViewModel extends ChangeNotifier {
   LeaderboardViewModel(this._sync) : uid = _sync.ownerUid {
     if (uid == null) return;
-    _hadPendingScores = _sync.pendingCount > 0;
+    _lastMatch = _sync.lastSyncedMatch;
     _sync.addListener(_checkUploads);
     refresh();
   }
@@ -17,7 +17,7 @@ class LeaderboardViewModel extends ChangeNotifier {
   final ScoreSyncController _sync;
   final String? uid;
   final _repository = LeaderboardRepository();
-  bool _hadPendingScores = false;
+  String? _lastMatch;
   int _request = 0;
   Timer? _weeklyReset;
 
@@ -32,13 +32,12 @@ class LeaderboardViewModel extends ChangeNotifier {
   int? get total => _global == null ? null : worldRank?.points ?? 0;
 
   void _checkUploads() {
-    if (_sync.ownerUid != uid) return;
-    final pending = _sync.pendingCount > 0;
-    if (_hadPendingScores && !pending) {
-      _global = null;
-      refresh();
-    }
-    _hadPendingScores = pending;
+    final match = _sync.lastSyncedMatch;
+    if (_sync.ownerUid != uid || match == null || match == _lastMatch) return;
+    // A challenge can still be queued after a solo score has synced.
+    _lastMatch = match;
+    _global = null;
+    refresh();
   }
 
   void select(bool showWeekly) {

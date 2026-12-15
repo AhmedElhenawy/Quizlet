@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 
+import 'app_spacing.dart';
 import 'challenge_store.dart';
 import 'pending_score_store.dart';
 import 'question_screen.dart';
@@ -26,10 +27,8 @@ class _ChallengeDetailsScreenState extends State<ChallengeDetailsScreen> {
   late var _pending = _hasPendingScore();
   bool _playing = false;
 
-  Future<bool> _hasPendingScore() async {
-    final scores = await PendingScoreStore().load(widget.uid);
-    return scores.any((score) => score.challengeId == widget.id);
-  }
+  Future<bool> _hasPendingScore() =>
+      PendingScoreStore().hasChallenge(widget.uid, widget.id);
 
   Future<void> _play(FriendChallenge challenge) async {
     setState(() => _playing = true);
@@ -77,7 +76,7 @@ class _ChallengeDetailsScreenState extends State<ChallengeDetailsScreen> {
                       : const Text('Challenge unavailable.');
                 }
                 return ListView(
-                  padding: const EdgeInsets.all(16),
+                  padding: context.gaps.padding,
                   children: [
                     ListTile(
                       contentPadding: EdgeInsets.zero,
@@ -128,10 +127,10 @@ class _ChallengeDetailsScreenState extends State<ChallengeDetailsScreen> {
     final theirs = scores[otherUid];
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: context.gaps.padding,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 12,
+          spacing: context.gaps.medium,
           children: [
             Text('Your score: ${yours ?? 'Waiting'}'),
             Text('Friend’s score: ${theirs ?? 'Waiting'}'),
@@ -143,10 +142,10 @@ class _ChallengeDetailsScreenState extends State<ChallengeDetailsScreen> {
                     ? 'You won!'
                     : 'Your friend won.',
               )
-            else if (pending.data == true)
-              const Text('Your score is waiting to sync.')
             else if (yours != null)
               const Text('Waiting for your friend to finish.')
+            else if (pending.data == true)
+              const Text('Your score is waiting to sync.')
             else
               FilledButton(
                 onPressed: pending.data == false && !_playing
@@ -154,7 +153,7 @@ class _ChallengeDetailsScreenState extends State<ChallengeDetailsScreen> {
                     : null,
                 child: const Text('Play challenge'),
               ),
-            if (pending.hasError)
+            if (yours == null && pending.hasError)
               const Text('Could not check your saved attempt.'),
           ],
         ),

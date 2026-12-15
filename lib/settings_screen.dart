@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'app_spacing.dart';
 import 'app_settings.dart';
 import 'quiz_notifications.dart';
 
@@ -54,11 +55,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 640),
             child: ListView(
-              padding: const EdgeInsets.all(16),
+              padding: context.gaps.padding,
               children: [
                 Text('Appearance', style: titleStyle),
-                const SizedBox(height: 8),
+                SizedBox(height: context.gaps.small),
                 DropdownButtonFormField<ThemeMode>(
+                  isExpanded: true,
                   initialValue: settings.theme,
                   decoration: const InputDecoration(labelText: 'Theme'),
                   items: const [
@@ -83,9 +85,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           }
                         },
                 ),
-                const SizedBox(height: 24),
+                SizedBox(height: context.gaps.extraLarge),
                 Text('Notifications', style: titleStyle),
-                const SizedBox(height: 8),
+                SizedBox(height: context.gaps.small),
                 if (QuizNotifications.supported)
                   for (final kind in NotificationKind.values)
                     SwitchListTile(

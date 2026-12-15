@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'app_spacing.dart';
 import 'app_brand.dart';
 import 'auth_gate.dart';
 
@@ -28,14 +29,14 @@ class Loadingscreen extends StatelessWidget {
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
+            padding: EdgeInsets.all(context.gaps.extraLarge),
             child: Column(
               mainAxisSize: MainAxisSize.min,
-              spacing: 26,
+              spacing: context.gaps.extraLarge,
               children: [
                 //this switches us from the nimated gif logo to another more simple logo (reminds me of firefox getting modernized, and while i do prefer the ugly one
                 //we will go with this for now and discuss it later as there are other important pages in this pull request atm
-                AppBrand(size: wide ? 144 : 116), 
+                AppBrand(size: wide ? 144 : 116),
                 SizedBox(
                   width: 116,
                   child: TweenAnimationBuilder<double>(

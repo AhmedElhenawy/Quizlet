@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'app_spacing.dart';
 import 'accuracy_card.dart';
 import 'challenges_screen.dart';
 import 'daily_progress.dart';
@@ -47,7 +48,7 @@ class _profilePageState extends State<profilePage> {
     super.dispose();
   }
 
-  final List<String> _weekDays = const ["M", "T", "W", "T", "F", "S", "S"];
+  static const _weekDays = ["M", "T", "W", "T", "F", "S", "S"];
 
   @override
   Widget build(BuildContext context) {
@@ -68,90 +69,95 @@ class _profilePageState extends State<profilePage> {
                 MaterialPageRoute<void>(builder: (_) => const SettingsScreen()),
               );
             },
-          )
+          ),
         ],
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16.0),
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 800),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // Profile Header Card
-                _buildProfileHeader(
-                  theme,
-                  colorScheme,
-                  name: player.isGuest ? 'Guest' : player.displayName ?? 'Player',
-                  email: player.email,
-                  canEdit: !player.isGuest,
-                ),
-                const SizedBox(height: 16),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: context.gaps.padding,
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 800),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // Profile Header Card
+                  _buildProfileHeader(
+                    theme,
+                    colorScheme,
+                    name: player.isGuest
+                        ? 'Guest'
+                        : player.displayName ?? 'Player',
+                    email: player.email,
+                    canEdit: !player.isGuest,
+                  ),
+                  SizedBox(height: context.gaps.large),
 
-                // Stats Summary (World Ranking, Points, Streak)
-                FutureBuilder(
-                  future: _daily,
-                  builder: (context, snapshot) => ListenableBuilder(
-                    listenable: _board,
-                    builder: (context, _) => _buildStatsRow(
-                      theme,
-                      colorScheme,
-                      snapshot.data?.streak(DateTime.now()),
+                  // Stats Summary (World Ranking, Points, Streak)
+                  FutureBuilder(
+                    future: _daily,
+                    builder: (context, snapshot) => ListenableBuilder(
+                      listenable: _board,
+                      builder: (context, _) => _buildStatsRow(
+                        theme,
+                        colorScheme,
+                        snapshot.data?.streak(DateTime.now()),
+                      ),
                     ),
                   ),
-                ),
-                const SizedBox(height: 16),
+                  SizedBox(height: context.gaps.large),
 
-                Card(
-                  color: colorScheme.surfaceContainerLow,
-                  child: ListTile(
-                    leading: const Icon(Icons.history),
-                    title: const Text('Match history'),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => MatchHistoryScreen(ownerUid: player.uid),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-                const SizedBox(height: 16),
-
-                if (!player.isGuest)
                   Card(
                     color: colorScheme.surfaceContainerLow,
                     child: ListTile(
-                      leading: const Icon(Icons.flag_outlined),
-                      title: const Text('Friend challenges'),
+                      leading: const Icon(Icons.history),
+                      title: const Text('Match history'),
                       trailing: const Icon(Icons.chevron_right),
-                      onTap: () async {
-                        await Navigator.of(context).push(
+                      onTap: () {
+                        Navigator.of(context).push(
                           MaterialPageRoute<void>(
-                            builder: (_) => ChallengesScreen(uid: player.uid),
+                            builder: (_) =>
+                                MatchHistoryScreen(ownerUid: player.uid),
                           ),
                         );
-                        if (mounted) _reloadAccuracy();
                       },
                     ),
                   ),
-                FutureBuilder(
-                  future: _daily,
-                  builder: (context, snapshot) => _buildStreakCard(
-                    theme,
-                    colorScheme,
-                    snapshot.data ?? const DailyProgress(null, 0),
+                  SizedBox(height: context.gaps.large),
+
+                  if (!player.isGuest)
+                    Card(
+                      color: colorScheme.surfaceContainerLow,
+                      child: ListTile(
+                        leading: const Icon(Icons.flag_outlined),
+                        title: const Text('Friend challenges'),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () async {
+                          await Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => ChallengesScreen(uid: player.uid),
+                            ),
+                          );
+                          if (mounted) _reloadAccuracy();
+                        },
+                      ),
+                    ),
+                  FutureBuilder(
+                    future: _daily,
+                    builder: (context, snapshot) => _buildStreakCard(
+                      theme,
+                      colorScheme,
+                      snapshot.data ?? const DailyProgress(null, 0),
+                    ),
                   ),
-                ),
-                const SizedBox(height: 16),
+                  SizedBox(height: context.gaps.large),
 
-                AccuracyCard(stats: _accuracy, onRetry: _reloadAccuracy),
-                const SizedBox(height: 16),
+                  AccuracyCard(stats: _accuracy, onRetry: _reloadAccuracy),
+                  SizedBox(height: context.gaps.large),
 
-                LeaderboardCard(board: _board, nickname: player.displayName),
-              ],
+                  LeaderboardCard(board: _board, nickname: player.displayName),
+                ],
+              ),
             ),
           ),
         ),
@@ -171,19 +177,15 @@ class _profilePageState extends State<profilePage> {
       color: colorScheme.primaryContainer,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: Padding(
-        padding: const EdgeInsets.all(20.0),
+        padding: context.gaps.padding,
         child: Row(
           children: [
             CircleAvatar(
-              radius: 36,
+              radius: MediaQuery.sizeOf(context).width < 360 ? 24 : 36,
               backgroundColor: colorScheme.primary,
-              child: Icon(
-                Icons.person,
-                size: 40,
-                color: colorScheme.onPrimary,
-              ),
+              child: Icon(Icons.person, size: 40, color: colorScheme.onPrimary),
             ),
-            const SizedBox(width: 16),
+            SizedBox(width: context.gaps.large),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -191,12 +193,11 @@ class _profilePageState extends State<profilePage> {
                   Text(
                     name,
                     style: theme.textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.bold,
                       color: colorScheme.onPrimaryContainer,
                     ),
                   ),
                   if (email != null) ...[
-                    const SizedBox(height: 4),
+                    SizedBox(height: context.gaps.tiny),
                     Text(
                       email,
                       style: theme.textTheme.bodyMedium?.copyWith(
@@ -240,7 +241,7 @@ class _profilePageState extends State<profilePage> {
             value: rank == null ? '—' : '#${format.formatDecimal(rank)}',
           ),
         ),
-        const SizedBox(width: 12),
+        SizedBox(width: context.gaps.medium),
         Expanded(
           child: _buildStatCard(
             theme,
@@ -251,15 +252,17 @@ class _profilePageState extends State<profilePage> {
             value: total == null ? '—' : format.formatDecimal(total),
           ),
         ),
-        const SizedBox(width: 12),
+        SizedBox(width: context.gaps.medium),
         Expanded(
           child: _buildStatCard(
             theme,
             colorScheme,
             icon: Icons.whatshot,
             iconColor: colorScheme.tertiary,
-            label: "Streak",
-            value: streak == null ? '—' : '$streak ${streak == 1 ? 'day' : 'days'}',
+            label: "Daily streak",
+            value: streak == null
+                ? '—'
+                : '$streak ${streak == 1 ? 'day' : 'days'}',
           ),
         ),
       ],
@@ -278,24 +281,25 @@ class _profilePageState extends State<profilePage> {
       elevation: 1,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 16.0, horizontal: 12.0),
+        padding: EdgeInsets.symmetric(
+          vertical: context.gaps.large,
+          horizontal: context.gaps.tiny,
+        ),
         child: Column(
           children: [
             Icon(icon, color: iconColor, size: 28),
-            const SizedBox(height: 8),
+            SizedBox(height: context.gaps.small),
             Text(
               value,
               textAlign: TextAlign.center,
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
+              style: theme.textTheme.titleMedium,
             ),
-            const SizedBox(height: 2),
+            SizedBox(height: context.gaps.tiny),
             Text(
               label,
               textAlign: TextAlign.center,
               style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.textTheme.bodySmall?.color?.withValues(alpha: 0.7),
+                color: colorScheme.onSurfaceVariant,
               ),
             ),
           ],
@@ -304,88 +308,92 @@ class _profilePageState extends State<profilePage> {
     );
   }
 
-  Widget _buildStreakCard(ThemeData theme, ColorScheme colorScheme, DailyProgress progress) {
+  Widget _buildStreakCard(
+    ThemeData theme,
+    ColorScheme colorScheme,
+    DailyProgress progress,
+  ) {
     final today = DateTime.now();
     final last = DateTime.tryParse(progress.lastDay ?? '');
     final start = last == null
         ? null
-        : DailyProgress.dateKey(DateTime(last.year, last.month, last.day - progress.days + 1));
+        : DailyProgress.dateKey(
+            DateTime(last.year, last.month, last.day - progress.days + 1),
+          );
     final active = List.generate(7, (i) {
       final date = DailyProgress.dateKey(
         DateTime(today.year, today.month, today.day - today.weekday + 1 + i),
       );
-      return start != null && date.compareTo(start) >= 0 &&
+      return start != null &&
+          date.compareTo(start) >= 0 &&
           date.compareTo(progress.lastDay!) <= 0;
     });
+    final count = active.where((day) => day).length;
     return Card(
-      elevation: 1,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: Padding(
-        padding: const EdgeInsets.all(16.0),
+        padding: context.gaps.padding,
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: context.gaps.large,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: context.gaps.small,
+              runSpacing: context.gaps.tiny,
               children: [
                 Row(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.whatshot, color: Colors.deepOrange),
-                    const SizedBox(width: 8),
-                    Text(
-                      "Quiz Streak",
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
+                    Icon(Icons.whatshot, color: colorScheme.tertiary),
+                    SizedBox(width: context.gaps.small),
+                    Flexible(
+                      child: Text(
+                        'Quiz Streak',
+                        style: theme.textTheme.titleMedium,
                       ),
                     ),
                   ],
                 ),
                 Text(
-                  "${active.where((day) => day).length}/7 days in current streak",
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: Colors.deepOrange,
-                    fontWeight: FontWeight.bold,
+                  '$count/7 days in current streak',
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    color: colorScheme.tertiary,
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 16),
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: List.generate(7, (index) {
-                final day = _weekDays[index];
-                return Column(
-                  children: [
-                    Text(
-                      day,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
+              spacing: context.gaps.tiny,
+              children: [
+                for (var i = 0; i < _weekDays.length; i++)
+                  Expanded(
+                    child: Column(
+                      spacing: context.gaps.small,
+                      children: [
+                        Text(_weekDays[i], style: theme.textTheme.labelLarge),
+                        Container(
+                          width: 38,
+                          height: 38,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: active[i]
+                                ? colorScheme.primaryContainer
+                                : colorScheme.surfaceContainerHighest,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Icon(
+                            active[i] ? Icons.check : Icons.remove,
+                            color: active[i]
+                                ? colorScheme.onPrimaryContainer
+                                : colorScheme.onSurfaceVariant,
+                            size: 20,
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 6),
-                    Container(
-                      width: 38,
-                      height: 38,
-                      decoration: BoxDecoration(
-                        color: active[index] ? colorScheme.primaryContainer : colorScheme.surfaceContainerHighest,
-                        borderRadius: BorderRadius.circular(10),
-                        boxShadow: const [
-                          BoxShadow(
-                            color: Colors.black12,
-                            blurRadius: 2,
-                            offset: Offset(0, 1),
-                          )
-                        ],
-                      ),
-                      child: Icon(
-                        active[index] ? Icons.check : Icons.remove,
-                        color: active[index] ? colorScheme.onPrimaryContainer : colorScheme.onSurfaceVariant,
-                        size: 20,
-                      ),
-                    ),
-                  ],
-                );
-              }),
+                  ),
+              ],
             ),
           ],
         ),

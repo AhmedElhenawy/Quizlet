@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'app_spacing.dart';
 import 'daily_progress.dart';
 import 'match_history_store.dart';
 import 'match_result.dart';
@@ -36,6 +37,15 @@ class ResultsScreen extends StatefulWidget {
 class _ResultsScreenState extends State<ResultsScreen> {
   Future<void>? _saveRequest;
 
+  String get _roundTitle {
+    if (widget.result.isSample) return 'Sample round';
+    if (widget.result.players.length > 1) return 'Pass-and-play';
+    if (widget.challengeId != null) return 'Friend challenge';
+    if (widget.dailyDate != null) return 'Daily challenge';
+    if (widget.isPack) return 'Custom question pack';
+    return widget.owner == null ? 'Single player' : 'Solo round';
+  }
+
   @override
   void initState() {
     super.initState();
@@ -47,19 +57,19 @@ class _ResultsScreenState extends State<ResultsScreen> {
   Future<void> _saveResult() async {
     final sync = context.read<ScoreSyncController?>();
     final owner = widget.owner!;
-    await MatchHistoryStore.instance.save(
+    final queued = await MatchHistoryStore.instance.save(
       widget.result,
       owner: owner,
       isPack: widget.isPack,
       challengeId: widget.challengeId,
     );
+    if (queued && sync != null && sync.ownerUid == owner.uid) {
+      unawaited(sync.sync());
+    }
     final dailyUid = widget.dailyOwnerUid;
     final dailyDate = widget.dailyDate;
     if (dailyUid != null && dailyDate != null && !widget.result.isSample) {
       await DailyProgressStore().record(dailyUid, dailyDate);
-    }
-    if (sync != null && sync.ownerUid == owner.uid && !widget.isPack) {
-      unawaited(sync.sync());
     }
     widget.onSaved?.call();
   }
@@ -69,9 +79,9 @@ class _ResultsScreenState extends State<ResultsScreen> {
     final saveRequest = _saveRequest;
     final score = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 8,
+      spacing: context.gaps.small,
       children: [
-        _ScoreCard(result: widget.result),
+        _ScoreCard(result: widget.result, title: _roundTitle),
         if (saveRequest != null)
           FutureBuilder<void>(
             future: saveRequest,
@@ -82,7 +92,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
               if (snapshot.hasError) {
                 return Wrap(
                   crossAxisAlignment: WrapCrossAlignment.center,
-                  spacing: 8,
+                  spacing: context.gaps.small,
                   children: [
                     const Text('Could not save this match.'),
                     TextButton(
@@ -105,7 +115,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
       appBar: AppBar(title: const Text('Results & Review')),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
+          padding: context.gaps.padding,
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 900),
@@ -114,7 +124,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
                   if (constraints.maxWidth >= 680) {
                     return Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      spacing: 16,
+                      spacing: context.gaps.large,
                       children: [
                         SizedBox(width: 260, child: score),
                         Expanded(child: review),
@@ -124,7 +134,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
 
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: 20,
+                    spacing: context.gaps.large,
                     children: [score, review],
                   );
                 },
@@ -138,9 +148,10 @@ class _ResultsScreenState extends State<ResultsScreen> {
 }
 
 class _ScoreCard extends StatelessWidget {
-  const _ScoreCard({required this.result});
+  const _ScoreCard({required this.result, required this.title});
 
   final MatchResult result;
+  final String title;
 
   @override
   Widget build(BuildContext context) {
@@ -160,13 +171,13 @@ class _ScoreCard extends StatelessWidget {
       margin: EdgeInsets.zero,
       color: colors.primaryContainer,
       child: Padding(
-        padding: const EdgeInsets.all(20),
+        padding: context.gaps.padding,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 12,
+          spacing: context.gaps.medium,
           children: [
             Row(
-              spacing: 12,
+              spacing: context.gaps.medium,
               children: [
                 CircleAvatar(
                   backgroundColor: colors.primary,
@@ -175,11 +186,7 @@ class _ScoreCard extends StatelessWidget {
                 ),
                 Expanded(
                   child: Text(
-                    result.isSample
-                        ? 'Sample round'
-                        : isSolo
-                        ? 'Solo round'
-                        : 'Pass-and-play',
+                    title,
                     style: theme.textTheme.titleMedium?.copyWith(color: ink),
                   ),
                 ),
@@ -201,7 +208,7 @@ class _ScoreCard extends StatelessWidget {
             else
               for (final player in result.players)
                 Row(
-                  spacing: 8,
+                  spacing: context.gaps.small,
                   children: [
                     Expanded(
                       child: Text(
@@ -228,8 +235,8 @@ class _ScoreCard extends StatelessWidget {
                   '$correct of ${result.answers.length} answers correct',
             ),
             Wrap(
-              spacing: 16,
-              runSpacing: 4,
+              spacing: context.gaps.large,
+              runSpacing: context.gaps.tiny,
               children: [
                 Text(
                   '$correct of ${result.answers.length} correct',
@@ -257,7 +264,7 @@ class _AnswerReview extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 12,
+      spacing: context.gaps.medium,
       children: [
         Text('Answer review', style: Theme.of(context).textTheme.titleLarge),
         for (var index = 0; index < result.answers.length; index++)
@@ -315,15 +322,15 @@ class _ReviewCard extends StatelessWidget {
       margin: EdgeInsets.zero,
       color: colors.surfaceContainerLow,
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: context.gaps.padding,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 8,
+          spacing: context.gaps.small,
           children: [
             Wrap(
               crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: 12,
-              runSpacing: 4,
+              spacing: context.gaps.medium,
+              runSpacing: context.gaps.tiny,
               children: [
                 Chip(
                   backgroundColor: background,

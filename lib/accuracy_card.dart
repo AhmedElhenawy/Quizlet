@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'app_spacing.dart';
 import 'accuracy_stats.dart';
 
 class AccuracyCard extends StatefulWidget {
@@ -21,7 +22,7 @@ class _AccuracyCardState extends State<AccuracyCard> {
     final theme = Theme.of(context);
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: context.gaps.padding,
         child: FutureBuilder<AccuracyStats>(
           future: widget.stats,
           builder: (context, snapshot) {
@@ -29,10 +30,10 @@ class _AccuracyCardState extends State<AccuracyCard> {
             final overall = stats?.overall;
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 14,
+              spacing: context.gaps.medium,
               children: [
                 Row(
-                  spacing: 12,
+                  spacing: context.gaps.medium,
                   children: [
                     Icon(Icons.insights, color: theme.colorScheme.primary),
                     Expanded(
@@ -63,7 +64,7 @@ class _AccuracyCardState extends State<AccuracyCard> {
                               ),
                             ),
                             Padding(
-                              padding: const EdgeInsets.all(6),
+                              padding: EdgeInsets.all(context.gaps.small),
                               child: FittedBox(
                                 child: Text(
                                   overall.percentage,
@@ -131,10 +132,10 @@ class _AccuracyCardState extends State<AccuracyCard> {
         : entry.category;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 6,
+      spacing: context.gaps.small,
       children: [
         Row(
-          spacing: 8,
+          spacing: context.gaps.small,
           children: [
             Expanded(child: Text(title, style: theme.textTheme.bodyMedium)),
             Text(

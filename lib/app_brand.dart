@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'app_spacing.dart';
+
 class AppBrand extends StatelessWidget {
   const AppBrand({super.key, required this.size, this.foregroundColor});
 
@@ -11,7 +13,7 @@ class AppBrand extends StatelessWidget {
     final theme = Theme.of(context);
     return Column(
       mainAxisSize: MainAxisSize.min,
-      spacing: 12,
+      spacing: context.gaps.medium,
       children: [
         ClipRRect(
           borderRadius: BorderRadius.circular(size * 0.22),
@@ -27,7 +29,6 @@ class AppBrand extends StatelessWidget {
           textAlign: TextAlign.center,
           style: theme.textTheme.headlineSmall?.copyWith(
             color: foregroundColor ?? theme.colorScheme.onSurface,
-            fontWeight: FontWeight.w700,
           ),
         ),
       ],

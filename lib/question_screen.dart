@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'app_spacing.dart';
 import 'game_settings.dart';
 import 'match_result.dart';
 import 'player_store.dart';
@@ -239,15 +240,18 @@ class _QuestionScreenState extends State<QuestionScreen> {
             final wide =
                 constraints.maxWidth >= 600 ||
                 MediaQuery.orientationOf(context) == Orientation.landscape;
+            final compact = wide && constraints.maxHeight < 420;
             return SingleChildScrollView(
               controller: _scroll,
-              padding: const EdgeInsets.all(16),
+              padding: EdgeInsets.all(
+                compact ? context.gaps.small : context.gaps.large,
+              ),
               child: Center(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 760),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: 16,
+                    spacing: compact ? context.gaps.small : context.gaps.large,
                     children: [
                       if (error != null) ...[
                         Text(error),
@@ -271,7 +275,7 @@ class _QuestionScreenState extends State<QuestionScreen> {
                           textAlign: TextAlign.center,
                         ),
                       ] else
-                        ..._buildQuestion(theme, wide),
+                        ..._buildQuestion(theme, wide, compact),
                     ],
                   ),
                 ),
@@ -283,7 +287,7 @@ class _QuestionScreenState extends State<QuestionScreen> {
     );
   }
 
-  List<Widget> _buildQuestion(ThemeData theme, bool wide) {
+  List<Widget> _buildQuestion(ThemeData theme, bool wide, bool compact) {
     final colors = theme.colorScheme;
     final answered = _feedback != null;
     final options = [
@@ -294,8 +298,8 @@ class _QuestionScreenState extends State<QuestionScreen> {
 
     return [
       Wrap(
-        spacing: 16,
-        runSpacing: 6,
+        spacing: context.gaps.large,
+        runSpacing: context.gaps.small,
         children: [
           Text('Question ${_index + 1} of ${_questions.length}'),
           if (_players.length > 1) Text('${_players[_player]}’s turn'),
@@ -319,12 +323,16 @@ class _QuestionScreenState extends State<QuestionScreen> {
         margin: EdgeInsets.zero,
         color: colors.primaryContainer,
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: EdgeInsets.all(
+            compact ? context.gaps.small : context.gaps.large,
+          ),
           child: Text(
             _question.text,
-            style: theme.textTheme.titleLarge?.copyWith(
-              color: colors.onPrimaryContainer,
-            ),
+            style:
+                (compact
+                        ? theme.textTheme.titleMedium
+                        : theme.textTheme.titleLarge)
+                    ?.copyWith(color: colors.onPrimaryContainer),
           ),
         ),
       ),
@@ -332,7 +340,7 @@ class _QuestionScreenState extends State<QuestionScreen> {
         for (var index = 0; index < options.length; index += 2)
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 12,
+            spacing: context.gaps.medium,
             children: [
               Expanded(child: options[index]),
               Expanded(
@@ -347,7 +355,7 @@ class _QuestionScreenState extends State<QuestionScreen> {
       if (answered) ...[
         if (_score.streakBonus > 0)
           Row(
-            spacing: 6,
+            spacing: context.gaps.small,
             children: [
               Icon(Icons.local_fire_department, color: colors.primary),
               Expanded(
@@ -374,7 +382,7 @@ class _QuestionScreenState extends State<QuestionScreen> {
         ),
       ] else
         Wrap(
-          spacing: 12,
+          spacing: context.gaps.medium,
           children: [
             OutlinedButton(
               onPressed: _usedFiftyFifty.contains(_player)
@@ -415,7 +423,10 @@ class _QuestionScreenState extends State<QuestionScreen> {
       style: OutlinedButton.styleFrom(
         alignment: Alignment.centerLeft,
         minimumSize: const Size.fromHeight(52),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        padding: EdgeInsets.symmetric(
+          horizontal: context.gaps.large,
+          vertical: context.gaps.medium,
+        ),
         disabledForegroundColor: correct
             ? colors.onSecondaryContainer
             : wrong

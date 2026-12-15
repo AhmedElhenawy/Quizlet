@@ -3,6 +3,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'app_spacing.dart';
 import 'home_screen.dart';
 import 'LoginScreen.dart';
 import 'player_store.dart';
@@ -60,7 +61,7 @@ class _AuthGateState extends State<AuthGate> {
             body: Center(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
-                spacing: 12,
+                spacing: context.gaps.medium,
                 children: [
                   Text(
                     snapshot.error is _LocalDataUnavailable

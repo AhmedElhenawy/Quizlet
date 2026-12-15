@@ -17,6 +17,18 @@ class PendingScore {
 }
 
 class PendingScoreStore {
+  Future<bool> hasChallenge(String ownerUid, String challengeId) async {
+    final db = await QuizDatabase.open();
+    final rows = await db.query(
+      'pending_scores',
+      columns: ['match_id'],
+      where: 'owner_uid = ? AND challenge_id = ?',
+      whereArgs: [ownerUid, challengeId],
+      limit: 1,
+    );
+    return rows.isNotEmpty;
+  }
+
   Future<List<PendingScore>> load(String ownerUid) async {
     final db = await QuizDatabase.open();
     final rows = await db.rawQuery(

@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'app_spacing.dart';
 import 'game_settings.dart';
 import 'question_pack_editor.dart';
 import 'question_pack_store.dart';
@@ -28,7 +29,11 @@ class _QuestionPacksScreenState extends State<QuestionPacksScreen> {
   late var _packs = _store.list(widget.ownerUid);
   bool _busy = false;
 
-  void _refresh() => setState(() => _packs = _store.list(widget.ownerUid));
+  void _refresh() {
+    setState(() {
+      _packs = _store.list(widget.ownerUid);
+    });
+  }
 
   void _showMessage(String message) {
     ScaffoldMessenger.of(context)
@@ -109,11 +114,12 @@ class _QuestionPacksScreenState extends State<QuestionPacksScreen> {
         await showDialog<void>(
           context: context,
           builder: (dialogContext) => AlertDialog(
+            scrollable: true,
             title: const Text('Share pack'),
             content: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 12,
+              spacing: context.gaps.medium,
               children: [
                 const Text(
                   'A signed-in player can import a copy with this code.',
@@ -161,6 +167,7 @@ class _QuestionPacksScreenState extends State<QuestionPacksScreen> {
         }
 
         return AlertDialog(
+          scrollable: true,
           title: const Text('Import pack'),
           content: Form(
             key: form,
@@ -218,11 +225,11 @@ class _QuestionPacksScreenState extends State<QuestionPacksScreen> {
               builder: (context, snapshot) {
                 final packs = snapshot.data;
                 return ListView(
-                  padding: const EdgeInsets.all(16),
+                  padding: context.gaps.padding,
                   children: [
                     Wrap(
-                      spacing: 12,
-                      runSpacing: 8,
+                      spacing: context.gaps.medium,
+                      runSpacing: context.gaps.small,
                       children: [
                         FilledButton.icon(
                           onPressed: _busy ? null : () => _edit(),
@@ -236,7 +243,7 @@ class _QuestionPacksScreenState extends State<QuestionPacksScreen> {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 16),
+                    SizedBox(height: context.gaps.large),
                     if (_busy) const LinearProgressIndicator(),
                     if (snapshot.hasError) ...[
                       const Text('Could not load your packs.'),
@@ -262,7 +269,12 @@ class _QuestionPacksScreenState extends State<QuestionPacksScreen> {
                                 ),
                               ),
                               Padding(
-                                padding: const EdgeInsets.fromLTRB(8, 0, 8, 4),
+                                padding: EdgeInsets.fromLTRB(
+                                  context.gaps.small,
+                                  0,
+                                  context.gaps.small,
+                                  context.gaps.tiny,
+                                ),
                                 child: Wrap(
                                   children: [
                                     TextButton(

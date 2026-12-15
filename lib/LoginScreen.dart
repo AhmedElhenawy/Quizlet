@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:animate_gradient/animate_gradient.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
+import 'app_spacing.dart';
+
 class Loginscreen extends StatefulWidget {
   const Loginscreen({super.key});
 
@@ -12,9 +14,7 @@ class Loginscreen extends StatefulWidget {
 class _LoginscreenState extends State<Loginscreen> {
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
-      body: Login(),
-    );
+    return const Scaffold(body: Login());
   }
 }
 
@@ -26,41 +26,41 @@ class Login extends StatefulWidget {
 }
 
 class _LoginState extends State<Login> {
+  // Keep the same form, including its input and mode, when rotating.
   final _formKey = GlobalKey();
-
 
   @override
   Widget build(BuildContext context) {
-
     final colorScheme = Theme.of(context).colorScheme;
     final isDark = colorScheme.brightness == Brightness.dark;
-    //sfinal isDark = false;
 
     final primaryColors = isDark
         ? [
-      colorScheme.onPrimaryFixed,
-      colorScheme.primaryContainer,
-      colorScheme.surfaceContainerLowest,
-      colorScheme.surfaceContainerHigh,
-      ] : [
-      colorScheme.primary,
-      colorScheme.tertiary,
-      colorScheme.secondary,
-      colorScheme.onPrimaryFixedVariant,
-      ];
+            colorScheme.onPrimaryFixed,
+            colorScheme.primaryContainer,
+            colorScheme.surfaceContainerLowest,
+            colorScheme.surfaceContainerHigh,
+          ]
+        : [
+            colorScheme.primary,
+            colorScheme.tertiary,
+            colorScheme.secondary,
+            colorScheme.onPrimaryFixedVariant,
+          ];
 
     final secondaryColors = isDark
         ? [
-      colorScheme.surface,
-      colorScheme.secondaryContainer,
-      colorScheme.surfaceContainerLowest,
-      colorScheme.surfaceContainerHighest,
-      ] : [
-      colorScheme.surfaceContainerLowest,
-      colorScheme.primaryContainer,
-      colorScheme.secondaryContainer,
-      colorScheme.primary,
-      ];
+            colorScheme.surface,
+            colorScheme.secondaryContainer,
+            colorScheme.surfaceContainerLowest,
+            colorScheme.surfaceContainerHighest,
+          ]
+        : [
+            colorScheme.surfaceContainerLowest,
+            colorScheme.primaryContainer,
+            colorScheme.secondaryContainer,
+            colorScheme.primary,
+          ];
 
     return AnimateGradient(
       primaryBeginGeometry: const AlignmentDirectional(0, 1),
@@ -69,79 +69,57 @@ class _LoginState extends State<Login> {
       secondaryEndGeometry: const AlignmentDirectional(0, -0.8),
       primaryColors: primaryColors,
       secondaryColors: secondaryColors,
-      child: LayoutBuilder(
-        builder: (BuildContext context, BoxConstraints constraints) {
-          const double wideLayoutBreakpoint = 600.0;
-          bool useWideLayout = constraints.maxWidth > wideLayoutBreakpoint;
-
-          return useWideLayout
-              ? _buildWideLayout(constraints,isDark)
-              : _buildNarrowLayout(constraints, isDark);
-        },
-      ),
-    );
-  }
-/*
-Container(
-          decoration: BoxDecoration(
-              gradient: LinearGradient(colors: [Colors.blueAccent, Colors.deepPurpleAccent],
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter
-              )
-          ),
-          child:
- */
-  // A wide layout, typically for tablets or landscape mode.
-  Widget _buildWideLayout(BoxConstraints constraints, bool isDark) {
-    return SizedBox.expand(
-      child: Padding(
-          padding: const EdgeInsets.all(64.0),
-          child: SingleChildScrollView(
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: [
-                Image.asset("assets/images/logo.gif"),
-                Expanded(
-                  child: Card(
-                    elevation: 6,
-                    color: isDark
-                        ? const Color(0xFF1F1A24).withValues(alpha: 0.9)
-                        : Colors.white.withValues(alpha: 0.9),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(24),
-                    ),
-                    child: LoginForm(key: _formKey),
-                  ),
-                )
-              ],
-                    ),
-          ),
-      ),
-    );
-  }
-  // A narrow layout, typically for phones in portrait mode.
-  Widget _buildNarrowLayout(BoxConstraints constraints, bool isDark) {
-    return Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24.0),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Image.asset("assets/images/logo.gif", height: 160),
-              const SizedBox(height: 24),
-              Card(
-                elevation: 6,
-                color: isDark
-                    ? const Color(0xFF1F1A24).withValues(alpha: 0.9)
-                    : Colors.white.withValues(alpha: 0.9),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(24),
-                ),
-                child: LoginForm(key: _formKey),
+      child: SafeArea(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final gaps = context.gaps;
+            final wide = constraints.maxWidth >= 600;
+            final logo = Image.asset(
+              "assets/images/logo.gif",
+              height: wide ? 220 : 160,
+              fit: BoxFit.contain,
+            );
+            final form = Card(
+              elevation: 6,
+              color:
+                  (isDark
+                          ? colorScheme.surfaceContainerLow
+                          : colorScheme.surfaceContainerLowest)
+                      .withValues(alpha: 0.9),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(24),
               ),
-            ],
-          ),
+              child: LoginForm(key: _formKey),
+            );
+
+            return Center(
+              child: SingleChildScrollView(
+                padding: EdgeInsets.symmetric(
+                  horizontal: constraints.maxWidth < 360
+                      ? gaps.medium
+                      : gaps.extraLarge,
+                  vertical: wide ? gaps.small : gaps.extraLarge,
+                ),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: wide ? 880 : 480),
+                  child: wide
+                      ? Row(
+                          spacing: gaps.extraLarge,
+                          children: [
+                            Expanded(flex: 2, child: logo),
+                            Expanded(flex: 3, child: form),
+                          ],
+                        )
+                      : Column(
+                          spacing: gaps.extraLarge,
+                          children: [logo, form],
+                        ),
+                ),
+              ),
+            );
+          },
         ),
+      ),
     );
   }
 }
@@ -274,36 +252,29 @@ class _LoginFormState extends State<LoginForm> {
         ? colorScheme.surfaceContainerHighest.withValues(alpha: 0.6)
         : colorScheme.surface.withValues(alpha: 0.9);
 
-    final inputTextStyle = TextStyle(
+    final inputTextStyle = theme.textTheme.bodyLarge?.copyWith(
       color: colorScheme.onSurface,
-      fontSize: 16,
     );
-    /*
-    final theme = Theme.of(context);
-final colorScheme = theme.colorScheme;
-final isDark = colorScheme.brightness == Brightness.dark;
-
-final cardColor = isDark
-    ? colorScheme.surfaceContainerLow.withValues(alpha: 0.92)
-    : colorScheme.surfaceContainerLowest.withValues(alpha: 0.95);
-
-final inputFillColor = isDark
-    ? colorScheme.surfaceContainerHighest.withValues(alpha: 0.65)
-    : colorScheme.surfaceContainerHigh.withValues(alpha: 0.9);
-     */
+    final labelStyle = theme.textTheme.bodyLarge?.copyWith(
+      color: colorScheme.onSurfaceVariant,
+    );
 
     final inputDecorationTheme = InputDecoration(
       filled: true,
       fillColor: inputFillColor,
-      labelStyle: TextStyle(color: colorScheme.onSurfaceVariant),
-      hintStyle: TextStyle(color: colorScheme.onSurfaceVariant.withValues(alpha: 0.7)),
+      labelStyle: labelStyle,
+      hintStyle: labelStyle,
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: colorScheme.outline.withValues(alpha: 0.5)),
+        borderSide: BorderSide(
+          color: colorScheme.outline.withValues(alpha: 0.5),
+        ),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: colorScheme.outline.withValues(alpha: 0.5)),
+        borderSide: BorderSide(
+          color: colorScheme.outline.withValues(alpha: 0.5),
+        ),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
@@ -316,17 +287,16 @@ final inputFillColor = isDark
     );
 
     return Padding(
-      padding: const EdgeInsets.all(24.0),
+      padding: EdgeInsets.all(context.gaps.large),
       child: Form(
         key: _formKey,
         child: Column(
           mainAxisSize: MainAxisSize.min,
-          spacing: 16,
+          spacing: context.gaps.large,
           children: [
             Text(
               _title,
               style: theme.textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.bold,
                 color: colorScheme.onSurfaceVariant,
               ),
             ),
@@ -373,7 +343,9 @@ final inputFillColor = isDark
                   ),
                   suffixIcon: IconButton(
                     tooltip: _obscure ? 'Show password' : 'Hide password',
-                    icon: Icon(_obscure ? Icons.visibility : Icons.visibility_off),
+                    icon: Icon(
+                      _obscure ? Icons.visibility : Icons.visibility_off,
+                    ),
                     onPressed: () => setState(() => _obscure = !_obscure),
                   ),
                 ),
@@ -386,9 +358,8 @@ final inputFillColor = isDark
                 onFieldSubmitted: (_) => _submit(),
                 obscureText: _obscure,
                 style: inputTextStyle,
-                validator: (value) => value == _password.text
-                    ? null
-                    : 'Passwords do not match',
+                validator: (value) =>
+                    value == _password.text ? null : 'Passwords do not match',
                 decoration: inputDecorationTheme.copyWith(
                   labelText: 'Confirm password',
                 ),
@@ -410,9 +381,11 @@ final inputFillColor = isDark
                   ),
                 ),
               ),
-            SizedBox(
-              width: double.infinity,
-              height: 48,
+            ConstrainedBox(
+              constraints: const BoxConstraints(
+                minWidth: double.infinity,
+                minHeight: 48,
+              ),
               child: FilledButton(
                 onPressed: _loading ? null : _submit,
                 child: _loading
@@ -482,7 +455,6 @@ String? validateEmail(String? v) {
   if (v == null || v.trim().isEmpty) {
     return 'Email is required';
   }
-  final ok = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
-      .hasMatch(v.trim());
+  final ok = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(v.trim());
   return ok ? null : 'Enter a valid email';
 }

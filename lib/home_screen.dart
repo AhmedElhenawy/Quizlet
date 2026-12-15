@@ -4,6 +4,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'app_spacing.dart';
 import 'challenge_details_screen.dart';
 import 'challenges_screen.dart';
 import 'daily_challenge_screen.dart';
@@ -24,7 +25,6 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
-  static const _cardGap = 12.0;
   final _notifications = QuizNotifications.instance;
   final _dailyStore = DailyProgressStore();
   late var _daily = _loadDailyProgress();
@@ -192,7 +192,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
+          padding: context.gaps.padding,
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 880),
@@ -200,12 +200,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 builder: (context, constraints) {
                   final width = constraints.maxWidth;
                   final cardWidth = width >= 600
-                      ? (width - _cardGap) / 2
+                      ? (width - context.gaps.medium) / 2
                       : width;
 
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: 16,
+                    spacing: context.gaps.large,
                     children: [
                       if (player != null &&
                           !player.isGuest &&
@@ -213,7 +213,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         Card(
                           margin: EdgeInsets.zero,
                           child: ListTile(
-                            leading: const Icon(Icons.person_add_alt_1_outlined),
+                            leading: const Icon(
+                              Icons.person_add_alt_1_outlined,
+                            ),
                             title: const Text('Choose a nickname'),
                             trailing: const Icon(Icons.chevron_right),
                             onTap: () => showNicknameDialog(context),
@@ -291,6 +293,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                                     ? 'Syncing scores…'
                                     : 'Scores waiting to sync',
                               ),
+                              subtitle: sync.pendingCount > 0
+                                  ? Text('${sync.pendingCount} pending')
+                                  : const Text(
+                                      'Could not check the saved scores.',
+                                    ),
                               trailing: sync.isSyncing
                                   ? null
                                   : TextButton(
@@ -314,8 +321,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   Widget _cardGroup(double width, List<Widget> cards) {
     return Wrap(
-      spacing: _cardGap,
-      runSpacing: _cardGap,
+      spacing: context.gaps.medium,
+      runSpacing: context.gaps.medium,
       children: [for (final card in cards) SizedBox(width: width, child: card)],
     );
   }
@@ -336,15 +343,15 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.all(18),
+          padding: context.gaps.padding,
           child: Row(
-            spacing: 16,
+            spacing: context.gaps.large,
             children: [
               Icon(icon, color: foreground, size: 28),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 4,
+                  spacing: context.gaps.tiny,
                   children: [
                     Text(
                       title,

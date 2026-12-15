@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'app_spacing.dart';
 import 'profilePage.dart';
 import 'game_settings.dart';
 import 'question_screen.dart';
@@ -139,7 +140,7 @@ class _GameSetupScreenState extends State<GameSetupScreen> {
 
             return SingleChildScrollView(
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-              padding: const EdgeInsets.all(16),
+              padding: context.gaps.padding,
               child: Center(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 880),
@@ -152,13 +153,13 @@ class _GameSetupScreenState extends State<GameSetupScreen> {
                           'Choose your round',
                           style: theme.textTheme.headlineSmall,
                         ),
-                        const SizedBox(height: 8),
+                        SizedBox(height: context.gaps.small),
                         Text(
                           widget.challengeSetup
                               ? 'Both players will get these questions.'
                               : 'Pick your questions and who’s playing.',
                         ),
-                        const SizedBox(height: 16),
+                        SizedBox(height: context.gaps.large),
                         if (widget.challengeSetup)
                           quizOptions
                         else if (wide)
@@ -166,16 +167,16 @@ class _GameSetupScreenState extends State<GameSetupScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Expanded(child: quizOptions),
-                              const SizedBox(width: 16),
+                              SizedBox(width: context.gaps.large),
                               Expanded(child: playerOptions),
                             ],
                           )
                         else ...[
                           quizOptions,
-                          const SizedBox(height: 16),
+                          SizedBox(height: context.gaps.large),
                           playerOptions,
                         ],
-                        const SizedBox(height: 16),
+                        SizedBox(height: context.gaps.large),
                         FilledButton.icon(
                           onPressed: _startQuiz,
                           icon: const Icon(Icons.play_arrow_rounded),
@@ -201,10 +202,10 @@ class _GameSetupScreenState extends State<GameSetupScreen> {
     return Card(
       color: theme.colorScheme.primaryContainer,
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: context.gaps.padding,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 12,
+          spacing: context.gaps.medium,
           children: [
             Text(
               'Questions',
@@ -224,7 +225,7 @@ class _GameSetupScreenState extends State<GameSetupScreen> {
             else if (_categoryLoadFailed || _savedCategories)
               Wrap(
                 crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: 8,
+                spacing: context.gaps.small,
                 children: [
                   Text(
                     _savedCategories
@@ -259,10 +260,10 @@ class _GameSetupScreenState extends State<GameSetupScreen> {
     return Card(
       color: theme.colorScheme.secondaryContainer,
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: context.gaps.padding,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 12,
+          spacing: context.gaps.medium,
           children: [
             Text(
               'Players',
@@ -271,6 +272,7 @@ class _GameSetupScreenState extends State<GameSetupScreen> {
               ),
             ),
             SegmentedButton<bool>(
+              showSelectedIcon: false,
               segments: const [
                 ButtonSegment(value: false, label: Text('Solo')),
                 ButtonSegment(value: true, label: Text('Pass-and-play')),
@@ -320,7 +322,11 @@ class _GameSetupScreenState extends State<GameSetupScreen> {
         for (final choice in choices)
           DropdownMenuItem<T>(
             value: choice,
-            child: Text(optionLabel?.call(choice) ?? '$choice'),
+            child: Text(
+              optionLabel?.call(choice) ?? '$choice',
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
       ],
       onChanged: (value) {
